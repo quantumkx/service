@@ -126,6 +126,9 @@
       <span class="font-semibold tracking-wide text-slate-200">MVP SIMULATOR</span>
     </div>
     <div class="flex items-center gap-2">
+      <button onclick="showView('view-landing')" id="btn-signin-top" class="px-2.5 py-1 rounded-full font-semibold transition bg-white text-slate-900 hover:bg-slate-200">
+        Sign in / Sign up
+      </button>
       <!-- Quick Role Switcher for Testing -->
       <button onclick="quickSwitchDemo('client')" id="btn-demo-client" class="px-2.5 py-1 rounded-full font-medium transition bg-brand-green text-white">
         Client
@@ -145,8 +148,71 @@
     <!-- =========================================================
          VIEW 1: LANDING / ROLE SELECTION SCREEN
     ========================================================== -->
-    <section id="view-landing" class="flex-1 flex flex-col justify-between p-6 bg-white text-slate-900 overflow-y-auto no-scrollbar">
+    <!-- =========================================================
+         VIEW 0: HOME (search first, browse as guest)
+    ========================================================== -->
+    <section id="view-home" class="flex-1 flex flex-col bg-white text-slate-900 overflow-hidden">
+      <!-- Top Header with Location Switcher (same as client view) -->
+      <header class="bg-white px-4 pt-3.5 pb-3 border-b border-slate-200/80 shadow-sm z-20">
+        <button onclick="openLocationModal()" class="w-full flex items-center gap-2.5 text-left bg-slate-100/90 hover:bg-slate-200/70 px-3 py-2 rounded-xl transition min-w-0">
+          <div class="w-8 h-8 rounded-lg bg-brand-green/10 text-brand-green flex items-center justify-center shrink-0">
+            <i data-lucide="map-pin" class="w-4 h-4"></i>
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-1">
+              <span id="home-loc-badge" class="text-[10px] font-extrabold uppercase tracking-wider text-brand-green">CURRENT GPS</span>
+              <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-500"></i>
+            </div>
+            <p id="home-loc-title" class="text-xs font-bold text-slate-900 truncate">Haie Vive, Cotonou</p>
+          </div>
+        </button>
+        <div id="home-distance-warning-banner" class="hidden mt-2.5 px-3 py-2 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-600 shrink-0"></i>
+            <p id="home-distance-warning-text" class="text-[11px] font-medium text-amber-900 truncate"></p>
+          </div>
+          <button onclick="resetToCurrentGPS()" class="text-[11px] font-bold text-amber-800 underline shrink-0">Reset GPS</button>
+        </div>
+      </header>
+      <div class="flex-1 flex flex-col justify-center p-6 overflow-y-auto no-scrollbar">
+      <div class="flex gap-1.5 mb-6 justify-center">
+        <span class="h-1.5 w-10 rounded-full bg-brand-green"></span>
+        <span class="h-1.5 w-4 rounded-full bg-slate-900"></span>
+      </div>
+      <h1 class="text-4xl font-extrabold tracking-tight text-center">Vi<span class="text-brand-green">tzo</span></h1>
+      <p class="mt-2 text-sm text-slate-600 text-center">What service do you need today?</p>
+
+      <div class="mt-6 relative">
+        <i data-lucide="search" class="w-5 h-5 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+        <input id="home-search-input" type="text" autocomplete="off" enterkeyhint="search" onkeydown="if(event.key==='Enter')startSearch(this.value)" placeholder="Search barber, plumber, AC repair, name..." class="w-full pl-12 pr-4 py-4 text-sm font-semibold bg-slate-100 rounded-2xl border border-transparent focus:outline-none focus:border-brand-green focus:bg-white focus:ring-2 focus:ring-brand-green/20" />
+      </div>
+      <button onclick="startSearch($id('home-search-input').value)" class="mt-3 w-full py-3.5 rounded-xl bg-brand-green hover:bg-brand-darkGreen text-white font-bold text-sm shadow-lg shadow-emerald-600/20 transition">Search</button>
+
+      </div>
+      <!-- Bottom tabs (same as guest client view) -->
+      <nav class="bg-white border-t border-slate-200 px-6 py-2.5 flex items-center justify-around z-20">
+        <button onclick="showView('view-home')" class="flex flex-col items-center gap-0.5 text-brand-green">
+          <i data-lucide="compass" class="w-5 h-5"></i>
+          <span class="text-[10px] font-bold">Explore</span>
+        </button>
+        <button onclick="openFavoritesModal()" class="flex flex-col items-center gap-0.5 text-slate-400 hover:text-slate-700">
+          <i data-lucide="heart" class="w-5 h-5"></i>
+          <span class="text-[10px] font-semibold">Favorite</span>
+        </button>
+        <button onclick="openClientAccountModal()" class="flex flex-col items-center gap-0.5 text-slate-400 hover:text-slate-700 relative">
+          <i data-lucide="user-round" class="w-5 h-5"></i>
+          <span class="text-[10px] font-semibold">Sign in</span>
+        </button>
+        <button onclick="showView('view-landing')" class="flex flex-col items-center gap-0.5 text-slate-400 hover:text-slate-700">
+          <i data-lucide="log-out" class="w-5 h-5"></i>
+          <span class="text-[10px] font-semibold">Switch Role</span>
+        </button>
+      </nav>
+    </section>
+
+    <section id="view-landing" class="hidden flex-1 flex flex-col justify-between p-6 bg-white text-slate-900 overflow-y-auto no-scrollbar">
       <div class="pt-4">
+        <button onclick="showView('view-home')" class="mb-3 -ml-2 p-2 rounded-full hover:bg-slate-100 text-slate-600" aria-label="Back"><i data-lucide="arrow-left" class="w-5 h-5"></i></button>
         <!-- Benin Accent Bar -->
         <div class="flex gap-1.5 mb-6">
           <span class="h-1.5 w-10 rounded-full bg-brand-green"></span>
@@ -373,6 +439,17 @@
                 <label class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="phone_short">Phone (+229)</label>
                 <input id="prov-reg-phone" type="tel" required placeholder="01 97 XX XX XX" class="w-full px-3 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-brand-green" />
               </div>
+              <div class="rounded-xl border border-emerald-200 bg-emerald-50/50 p-3 space-y-2.5">
+                <label class="flex items-center justify-between gap-3 cursor-pointer">
+                  <span class="text-xs font-semibold text-slate-700">My WhatsApp is the same as my primary number</span>
+                  <input id="prov-reg-wa-same" type="checkbox" class="sr-only peer" onchange="document.getElementById('prov-reg-wa-wrap').classList.toggle('hidden', this.checked)" />
+                  <span class="relative w-10 h-6 rounded-full bg-slate-300 peer-checked:bg-brand-green transition shrink-0 after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-5 after:h-5 after:bg-white after:rounded-full after:transition peer-checked:after:translate-x-4"></span>
+                </label>
+                <div id="prov-reg-wa-wrap">
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">WhatsApp number <span class="font-medium text-slate-400">(optional)</span></label>
+                  <input id="prov-reg-wa" type="tel" placeholder="+229 01 97 XX XX XX" class="w-full px-3 py-2.5 text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:border-brand-green" />
+                </div>
+              </div>
               <div>
                 <label class="block text-xs font-semibold text-slate-700 mb-1">Email address <span class="font-medium text-slate-400">(optional)</span></label>
                 <input id="prov-reg-email" type="email" autocomplete="email" placeholder="e.g., contact@mysalon.com" class="w-full px-3 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-brand-green" />
@@ -540,10 +617,17 @@
           <h3 id="results-heading" class="text-sm font-extrabold text-slate-900">
             Nearby Providers (0)
           </h3>
-          <span class="text-[11px] font-medium text-slate-500 flex items-center gap-1">
-            <i data-lucide="arrow-up-narrow-wide" class="w-3.5 h-3.5 text-brand-green"></i>
-            <span data-i18n="sorted_by_gps">Sorted by GPS distance</span>
-          </span>
+          <button id="status-filter-btn" onclick="toggleStatusPanel()" aria-label="Filter" class="relative w-9 h-9 rounded-xl bg-white border border-slate-200 text-slate-700 hover:border-brand-green flex items-center justify-center transition">
+            <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+            <span id="status-filter-dot" class="hidden absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-brand-red border-2 border-white"></span>
+          </button>
+        </div>
+
+        <!-- Open / Closed filter (opens from the filter icon) -->
+        <div id="status-panel" class="hidden mx-4 mb-2.5 grid grid-cols-3 gap-0.5 bg-slate-100 p-0.5 rounded-xl">
+          <button id="status-all" onclick="setStatusFilter('all')" class="py-2 rounded-lg text-xs font-bold">All</button>
+          <button id="status-open" onclick="setStatusFilter('open')" class="py-2 rounded-lg text-xs font-bold">Open now</button>
+          <button id="status-closed" onclick="setStatusFilter('closed')" class="py-2 rounded-lg text-xs font-bold">Closed</button>
         </div>
 
         <!-- Provider Cards Container -->
@@ -716,19 +800,35 @@
 
           <details class="bg-white rounded-2xl border border-slate-200">
             <summary class="px-4 py-3 text-sm font-extrabold text-slate-900 flex items-center justify-between"><span>📞 Contacts & Socials</span><i data-lucide="chevron-down" class="w-4 h-4 chev"></i></summary>
-            <div class="px-4 pb-4 space-y-2.5">
-              <div><label class="lbl">Primary call number</label><input id="biz-phone" type="tel" class="inp" placeholder="+229 01 97 12 34 56" /></div>
-              <p class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 pt-1">Messaging</p>
-              <div class="grid grid-cols-2 gap-2.5">
-                <div><label class="lbl">WhatsApp</label><input id="biz-wa" type="tel" class="inp" placeholder="+229 01 97 12 34 56" /></div>
-                <div><label class="lbl">SMS</label><input id="biz-sms" type="tel" class="inp" placeholder="+229 01 97 12 34 56" /></div>
+            <div class="px-4 pb-4 space-y-3">
+              <!-- CALL -->
+              <div class="rounded-xl border border-slate-200 p-3 space-y-2">
+                <p class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">📞 Call &amp; SMS number</p>
+                <div><label class="lbl">Primary number</label><input id="biz-phone" type="tel" class="inp" oninput="waHint()" placeholder="+229 01 97 12 34 56" /></div>
+                <p class="text-[10px] text-slate-500 leading-tight">Clients call this number, and text it by SMS when no WhatsApp is set.</p>
               </div>
-              <p class="text-[10px] text-slate-500 leading-tight -mt-1">No WhatsApp? Fill SMS only and clients will see an SMS button. If both are filled, only WhatsApp is shown.</p>
-              <div class="grid grid-cols-2 gap-2.5">
-                <div><label class="lbl">Instagram</label><input id="biz-ig" class="inp" placeholder="@yourshop" /></div>
-                <div><label class="lbl">TikTok</label><input id="biz-tt" class="inp" placeholder="@yourshop" /></div>
-                <div><label class="lbl">Facebook</label><input id="biz-fb" class="inp" placeholder="page name or link" /></div>
-                <div><label class="lbl">Website</label><input id="biz-web" class="inp" placeholder="https://" /></div>
+
+              <!-- MESSAGERIE -->
+              <div class="rounded-xl border border-emerald-200 bg-emerald-50/50 p-3 space-y-2.5">
+                <p class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-800">💬 Messaging</p>
+                <label class="flex items-center justify-between gap-3 cursor-pointer">
+                  <span class="text-xs font-semibold text-slate-700">My WhatsApp is the same as my primary number</span>
+                  <input id="biz-wa-same" type="checkbox" class="sr-only peer" onchange="waSameChange()" />
+                  <span class="relative w-10 h-6 rounded-full bg-slate-300 peer-checked:bg-brand-green transition shrink-0 after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-5 after:h-5 after:bg-white after:rounded-full after:transition peer-checked:after:translate-x-4"></span>
+                </label>
+                <div id="biz-wa-wrap"><label class="lbl">WhatsApp number</label><input id="biz-wa" type="tel" class="inp" oninput="waHint()" placeholder="+229 01 97 12 34 56" /></div>
+                <p id="biz-msg-hint" class="text-[10px] text-slate-600 leading-tight"></p>
+              </div>
+
+              <!-- SOCIALS -->
+              <div class="rounded-xl border border-slate-200 p-3 space-y-2">
+                <p class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">🌐 Social networks</p>
+                <div class="grid grid-cols-2 gap-2.5">
+                  <div><label class="lbl">Instagram</label><input id="biz-ig" class="inp" placeholder="@yourshop" /></div>
+                  <div><label class="lbl">TikTok</label><input id="biz-tt" class="inp" placeholder="@yourshop" /></div>
+                  <div><label class="lbl">Facebook</label><input id="biz-fb" class="inp" placeholder="page name or link" /></div>
+                  <div><label class="lbl">Website</label><input id="biz-web" class="inp" placeholder="https://" /></div>
+                </div>
               </div>
             </div>
           </details>
@@ -798,7 +898,7 @@
             <button onclick="showToast('💬 Support: help@vitzo.pro (demo)')" class="w-full text-left py-2 text-xs font-bold text-slate-700">Help & support</button>
             <button onclick="showToast('📄 Privacy & Terms (demo)')" class="w-full text-left py-2 text-xs font-bold text-slate-700 border-t border-slate-100">Privacy & Terms</button>
             <div class="flex items-center justify-between py-2 border-t border-slate-100"><div><p class="text-xs font-bold text-slate-700">Pause / hide my listing</p><p class="text-[11px] text-slate-500">Temporarily removes you from client results</p></div><span id="acct-pause-sw"></span></div>
-            <button onclick="showView('view-landing')" class="w-full py-2.5 rounded-xl bg-red-50 text-red-700 text-xs font-bold flex items-center justify-center gap-1.5"><i data-lucide="log-out" class="w-3.5 h-3.5"></i>Log out</button>
+            <button onclick="showView('view-home')" class="w-full py-2.5 rounded-xl bg-red-50 text-red-700 text-xs font-bold flex items-center justify-center gap-1.5"><i data-lucide="log-out" class="w-3.5 h-3.5"></i>Log out</button>
           </div>
         </div>
       </div>
@@ -811,10 +911,11 @@
       </div>
 
       <!-- 3-tab navigation -->
-      <nav class="bg-white border-t border-slate-200 grid grid-cols-3 z-20">
+      <nav class="bg-white border-t border-slate-200 grid grid-cols-4 z-20">
         <button id="ptab-overview" onclick="switchProviderTab('overview')" class="py-2.5 flex flex-col items-center gap-0.5 text-[11px] font-bold"><i data-lucide="layout-dashboard" class="w-5 h-5"></i>Overview</button>
         <button id="ptab-business" onclick="switchProviderTab('business')" class="py-2.5 flex flex-col items-center gap-0.5 text-[11px] font-bold"><i data-lucide="store" class="w-5 h-5"></i>My Business</button>
         <button id="ptab-account" onclick="switchProviderTab('account')" class="py-2.5 flex flex-col items-center gap-0.5 text-[11px] font-bold"><i data-lucide="user-round" class="w-5 h-5"></i>Account</button>
+        <button onclick="showView('view-landing')" class="py-2.5 flex flex-col items-center gap-0.5 text-[11px] font-bold text-slate-400 hover:text-slate-700"><i data-lucide="log-out" class="w-5 h-5"></i>Switch Role</button>
       </nav>
 
       <!-- Floating pill while previewing the public page -->
@@ -1278,7 +1379,7 @@
             <button onclick="showToast('📄 Privacy & Terms (demo)')" class="w-full text-left py-2 text-xs font-bold text-slate-700">Privacy & Terms</button>
           </div>
 
-          <button onclick="closeModal('modal-account'); showView('view-landing')" class="w-full py-2.5 rounded-xl bg-red-50 text-red-700 text-xs font-bold flex items-center justify-center gap-1.5"><i data-lucide="log-out" class="w-4 h-4"></i>Log out</button>
+          <button onclick="closeModal('modal-account'); showView('view-home')" class="w-full py-2.5 rounded-xl bg-red-50 text-red-700 text-xs font-bold flex items-center justify-center gap-1.5"><i data-lucide="log-out" class="w-4 h-4"></i>Log out</button>
         </div>
       </div>
     </div>
@@ -1595,6 +1696,110 @@
           { name: 'Préparation Intensive BAC (2h)', price: 4500 },
           { name: 'Forfait Mensuel (3x / semaine)', price: 30000 }
         ]
+      },
+      {
+        id: 'p9',
+        name: 'Coiffure Prestige Akpakpa',
+        initials: 'CP',
+        category: 'Barber',
+        rating: 4.7,
+        reviews: 38,
+        phone: '+2290196111001',
+        phoneDisplay: '+229 01 96 11 10 01',
+        department: 'Littoral',
+        commune: 'Cotonou',
+        quartier: 'Akpakpa',
+        landmark: 'Face au Marché Akpakpa, portail rouge',
+        lat: 6.356,
+        lng: 2.418,
+        mode: 'BOTH',
+        radiusKm: 6,
+        startingPrice: 4000,
+        bio: 'Coupes modernes, dégradés et soins barbe.',
+        closedToday: true,
+        services: [
+          { name: 'Coupe Homme', price: 2500 },
+          { name: 'Dégradé + Barbe', price: 3500 },
+          { name: 'Coupe Enfant', price: 1500 }
+        ]
+      },
+      {
+        id: 'p10',
+        name: 'Plomberie Express Fidjrossè',
+        initials: 'PE',
+        category: 'Plumber',
+        rating: 4.5,
+        reviews: 22,
+        phone: '+2290196111002',
+        phoneDisplay: '+229 01 96 11 10 02',
+        department: 'Littoral',
+        commune: 'Cotonou',
+        quartier: 'Fidjrossè',
+        landmark: 'Route des Pêches, à côté de la pharmacie',
+        lat: 6.351,
+        lng: 2.376,
+        mode: 'MOBILE',
+        radiusKm: 6,
+        startingPrice: 5000,
+        bio: 'Dépannage plomberie, fuites et installation sanitaire.',
+        closedToday: true,
+        services: [
+          { name: 'Recherche de Fuite', price: 7000 },
+          { name: 'Pose WC / Lavabo', price: 10000 },
+          { name: 'Réparation Douche', price: 5000 }
+        ]
+      },
+      {
+        id: 'p11',
+        name: 'Atelier Couture Aïcha',
+        initials: 'AC',
+        category: 'Tailor',
+        rating: 4.8,
+        reviews: 51,
+        phone: '+2290196111003',
+        phoneDisplay: '+229 01 96 11 10 03',
+        department: 'Littoral',
+        commune: 'Cotonou',
+        quartier: 'Cadjèhoun',
+        landmark: 'Près du Carrefour Cadjèhoun, boutique rose',
+        lat: 6.364,
+        lng: 2.399,
+        mode: 'ON_SITE',
+        radiusKm: 6,
+        startingPrice: 1500,
+        bio: 'Robes, costumes sur mesure et retouches.',
+        closedToday: true,
+        services: [
+          { name: 'Ourlet & Ajustement', price: 1500 },
+          { name: 'Tenue Cérémonie', price: 30000 },
+          { name: 'Costume Sur-Mesure', price: 45000 }
+        ]
+      },
+      {
+        id: 'p12',
+        name: 'Garage Auto Zogbo',
+        initials: 'GA',
+        category: 'Mechanic',
+        rating: 4.4,
+        reviews: 17,
+        phone: '+2290196111004',
+        phoneDisplay: '+229 01 96 11 10 04',
+        department: 'Littoral',
+        commune: 'Cotonou',
+        quartier: 'Zogbo',
+        landmark: 'Face au Stade de l’Amitié, hangar bleu',
+        lat: 6.388,
+        lng: 2.3895,
+        mode: 'ON_SITE',
+        radiusKm: 6,
+        startingPrice: 6000,
+        bio: 'Révision, freins, pneus et diagnostic.',
+        closedToday: true,
+        services: [
+          { name: 'Pneus & Équilibrage', price: 6000 },
+          { name: 'Changement Plaquettes Frein', price: 12000 },
+          { name: 'Révision Complète', price: 25000 }
+        ]
       }
     ];
 
@@ -1622,7 +1827,7 @@
 
 
     // Demo seeding: one Plus and one Pro provider with portfolio photos
-    [[0, 'pro', 9], [1, 'plus', 6], [2, 'pro', 8]].forEach(([idx, plan, n]) => {
+    [[0, 'pro', 9], [1, 'plus', 6], [2, 'pro', 8], [8, 'pro', 7], [9, 'plus', 5]].forEach(([idx, plan, n]) => {
       const pr = providers[idx]; if (!pr) return; pr.plan = plan;
       const em = (SEED_EXTRA[pr.category] || { e: ['📸', '🛠️', '✨', '🏠', '👍', '⭐'] }).e, tags = ['Showcase', 'Before', 'After', '', 'Showcase', 'Before', 'After', '', 'Showcase'];
       if (idx === 1 && pr.services[0]) pr.services[0].promo = { type: 'pct', value: 20, end: '' };
@@ -1640,6 +1845,7 @@
       activeLocation: { ...LIVE_DEVICE_GPS },
       selectedCategory: 'All',
       maxDistanceKm: 5.0,
+      statusFilter: 'all',
       selectedProvider: null,
       signupServiceMode: 'ON_SITE',
       signupCoords: { lat: 6.3654, lng: 2.4183 },
@@ -1705,10 +1911,11 @@
     ];
 
     function showView(viewId) {
-      ['view-landing', 'view-auth', 'view-client', 'view-provider'].forEach(id => {
+      ['view-home', 'view-landing', 'view-auth', 'view-client', 'view-provider'].forEach(id => {
         document.getElementById(id).classList.add('hidden');
       });
       document.getElementById(viewId).classList.remove('hidden');
+      if (viewId === 'view-home') { appState.guest = true; applyGuestUI(); updateLocationHeaderUI(); }
       lucide.createIcons();
     }
 
@@ -1722,6 +1929,12 @@
     function applyGuestUI() {
       $id('nav-account-label').textContent = appState.guest ? 'Sign in' : 'Account'; updateNotifBadge();
       $id('btn-saved-places').classList.toggle('hidden', appState.guest); $id('loc-sec-saved').classList.toggle('hidden', appState.guest);
+    }
+    function startSearch(q) {
+      q = (q || '').trim();
+      appState.selectedCategory = 'All';
+      continueAsGuest();
+      const inp = $id('client-search-input'); inp.value = q; renderClientProviders();
     }
     function continueAsGuest() {
       quickSwitchDemo('client', true);
@@ -1875,6 +2088,8 @@
         if (!cat) { showToast('⚠️ Choose a service category'); document.getElementById('prov-reg-cat-input').focus(); return; }
         const phone = document.getElementById('prov-reg-phone').value || '01 97 00 11 22';
         const email = (document.getElementById('prov-reg-email').value || '').trim();
+        const waSame = document.getElementById('prov-reg-wa-same').checked, waRaw = (document.getElementById('prov-reg-wa').value || '').trim();
+        const waNum = waSame || !waRaw ? '' : (waRaw.startsWith('+') ? waRaw : '+229 ' + waRaw);
         if (!pwCheck('prov-reg', true)) { showToast('⚠️ Passwords do not match'); document.getElementById('prov-reg-pass2').focus(); return; }
         
         const commune = document.getElementById('signup-commune').value;
@@ -1896,7 +2111,8 @@
           phone: '+229' + phone.replace(/\s+/g, ''),
           phoneDisplay: '+229 ' + phone,
           email: email,
-          
+          waSame: waSame,
+          whatsapp: waSame ? '+229 ' + phone : waNum,
           commune: commune,
           quartier: quartier,
           landmark: landmark,
@@ -1973,6 +2189,12 @@
       document.getElementById('distance-readout').textContent = `≤ ${num.toFixed(1)} km`;
       renderClientDashboard();
     }
+    function toggleStatusPanel() { $id('status-panel').classList.toggle('hidden'); }
+    function setStatusFilter(v) { appState.statusFilter = v; renderClientProviders(); }
+    function paintStatusFilter() {
+      const dot = $id('status-filter-dot'); if (dot) dot.classList.toggle('hidden', appState.statusFilter === 'all');
+      ['all', 'open', 'closed'].forEach(k => { const b = $id('status-' + k); if (b) b.className = 'py-2 rounded-lg text-xs font-bold ' + (appState.statusFilter === k ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'); });
+    }
 
     function renderClientDashboard() {
       updateLocationHeaderUI();
@@ -1982,32 +2204,27 @@
 
     function updateLocationHeaderUI() {
       const loc = appState.activeLocation;
-      const badge = document.getElementById('active-loc-badge');
-      const title = document.getElementById('active-loc-title');
-      const warningBanner = document.getElementById('distance-warning-banner');
-
-      if (loc.id === 'live-gps') {
-        badge.textContent = appState.lang === 'fr' ? 'GPS ACTUEL' : 'CURRENT GPS';
-        badge.className = 'text-[10px] font-extrabold uppercase tracking-wider text-brand-green';
-      } else {
-        badge.textContent = `📌 ${loc.label.toUpperCase()}`;
-        badge.className = 'text-[10px] font-extrabold uppercase tracking-wider text-amber-600';
-      }
-      title.textContent = loc.displayName;
-
-      // Check if selected saved/custom location is > 2 km away from live device GPS
-      const distFromLive = calculateDistanceKm(
-        LIVE_DEVICE_GPS.lat, LIVE_DEVICE_GPS.lng,
-        loc.lat, loc.lng
-      );
-
-      if (loc.id !== 'live-gps' && distFromLive > 2.0) {
-        warningBanner.classList.remove('hidden');
-        document.getElementById('distance-warning-text').innerHTML =
-          `Booking for <strong>${loc.label}</strong> (${distFromLive} km from your live GPS)`;
-      } else {
-        warningBanner.classList.add('hidden');
-      }
+      const distFromLive = calculateDistanceKm(LIVE_DEVICE_GPS.lat, LIVE_DEVICE_GPS.lng, loc.lat, loc.lng);
+      [['active-loc-badge', 'active-loc-title', 'distance-warning-banner', 'distance-warning-text'],
+       ['home-loc-badge', 'home-loc-title', 'home-distance-warning-banner', 'home-distance-warning-text']].forEach(([b, t, w, wt]) => {
+        const badge = document.getElementById(b), title = document.getElementById(t), warningBanner = document.getElementById(w);
+        if (!badge) return;
+        if (loc.id === 'live-gps') {
+          badge.textContent = appState.lang === 'fr' ? 'GPS ACTUEL' : 'CURRENT GPS';
+          badge.className = 'text-[10px] font-extrabold uppercase tracking-wider text-brand-green';
+        } else {
+          badge.textContent = `📌 ${loc.label.toUpperCase()}`;
+          badge.className = 'text-[10px] font-extrabold uppercase tracking-wider text-amber-600';
+        }
+        title.textContent = loc.displayName;
+        // Warn if the selected saved/custom location is > 2 km away from the live device GPS
+        if (loc.id !== 'live-gps' && distFromLive > 2.0) {
+          warningBanner.classList.remove('hidden');
+          document.getElementById(wt).innerHTML = `Booking for <strong>${loc.label}</strong> (${distFromLive} km from your live GPS)`;
+        } else {
+          warningBanner.classList.add('hidden');
+        }
+      });
     }
 
     // Sort categories dynamically by the nearest available provider in each category
@@ -2131,7 +2348,9 @@
             p.commune.toLowerCase().includes(query)
           );
         })
-        .sort((a, b) => (planRank(planOf(b)) === 2) - (planRank(planOf(a)) === 2) || a.distanceKm - b.distanceKm); // Pro priority placement, then closest to farthest
+        .filter(p => appState.statusFilter === 'all' || (appState.statusFilter === 'open') === openNow(p))
+        .sort((a, b) => a.distanceKm - b.distanceKm); // always closest to farthest
+      paintStatusFilter();
 
       const heading = document.getElementById('results-heading');
       heading.textContent = `${appState.selectedCategory === 'All' ? 'Nearby Providers' : appState.selectedCategory} (${filtered.length})`;
@@ -2140,17 +2359,17 @@
       if (filtered.length === 0) {
         container.innerHTML = `
           <div class="bg-white p-6 rounded-2xl border border-slate-200 text-center space-y-2">
-            <p class="text-sm font-bold text-slate-800">No providers within ${appState.maxDistanceKm} km</p>
-            <p class="text-xs text-slate-500">Try sliding the distance filter up to 10 km or switching category to "All".</p>
-            <button onclick="handleDistanceSlider(10); document.getElementById('distance-slider').value = 10;" class="mt-2 px-4 py-2 rounded-xl bg-brand-green text-white text-xs font-bold">
-              Expand to 10 km Max
+            <p class="text-sm font-bold text-slate-800">No providers found</p>
+            <p class="text-xs text-slate-500">Try a wider radius, another category or status, or clear your search.</p>
+            <button onclick="appState.statusFilter = 'all'; appState.selectedCategory = 'All'; document.getElementById('distance-slider').value = 10; handleDistanceSlider(10);" class="mt-2 px-4 py-2 rounded-xl bg-brand-green text-white text-xs font-bold">
+              Expand to 10 km &amp; show all
             </button>
           </div>
         `;
         return;
       }
 
-      container.innerHTML = filtered.map(p => {
+      const cardHTML = p => {
         const modeLabel = p.mode === 'MOBILE'
           ? '🛵 Home Service'
           : (p.mode === 'ON_SITE' ? '🏪 Shop Only' : '🏪 Shop & Mobile');
@@ -2167,7 +2386,6 @@
                     <h4 class="font-bold text-sm text-slate-900 truncate min-w-0">${p.name}</h4>${planBadgeHTML(p)}
                   </div>
                   <p class="text-xs font-semibold text-brand-green">${p.category} • ${p.quartier}, ${p.commune}</p>
-                  <p class="text-[11px] text-slate-500 truncate mt-0.5">${p.landmark}</p>
                 </div>
               </div>
 
@@ -2202,7 +2420,13 @@
             </div>
           </div>
         `;
-      }).join('');
+      };
+      // Pro providers get their own "Recommended" section above everyone else; both groups stay closest first
+      const rec = filtered.filter(p => planOf(p) === 'pro'), rest = filtered.filter(p => planOf(p) !== 'pro');
+      const recBox = rec.length ? `<div class="rounded-2xl border border-amber-200 bg-amber-50/70 p-2.5 space-y-2.5">
+          <div class="px-1 pt-0.5"><h4 class="text-xs font-extrabold uppercase tracking-wider text-amber-800">★ Recommended</h4><p class="text-[10px] text-amber-700/80">Pro providers, closest first</p></div>${rec.map(cardHTML).join('')}</div>` : '';
+      const restHead = rec.length && rest.length ? `<div class="flex items-center gap-2 pt-3 pb-0.5"><span class="flex-1 h-px bg-slate-200"></span><h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">More providers</h4><span class="flex-1 h-px bg-slate-200"></span></div>` : '';
+      container.innerHTML = recBox + restHead + rest.map(cardHTML).join('');
       lucide.createIcons();
     }
 
@@ -2459,10 +2683,11 @@
       });
     }
     function renderDetailServices() {
-      const all = (appState.selectedProvider.services || []).map((s, i) => ({ s, i })).filter(x => !x.s.archived), list = detailSvcAll ? all : all.slice(0, 3), canRequest = planRank(planOf(appState.selectedProvider)) >= 1;
+      const sp = appState.selectedProvider, spPlan = planOf(sp), showPics = planRank(spPlan) >= 1; // service photos are a Plus/Pro privilege
+      const all = (sp.services || []).map((s, i) => ({ s, i })).filter(x => !x.s.archived).slice(0, PLANS[spPlan].svcCap), list = detailSvcAll ? all : all.slice(0, 3), canRequest = planRank(spPlan) >= 1; // plan caps how many services clients see
       document.getElementById('detail-services-list').innerHTML = list.map(({ s, i }) => `
         <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center gap-3">
-          ${s.photo ? `<img src="${s.photo}" class="w-12 h-12 rounded-lg object-cover shrink-0" alt="">` : ''}
+          ${s.photo && showPics ? `<img src="${s.photo}" class="w-12 h-12 rounded-lg object-cover shrink-0" alt="">` : ''}
           <div class="flex-1 min-w-0"><p class="text-xs font-semibold text-slate-800">${esc(s.name)}</p>${s.desc ? `<p class="text-[11px] text-slate-500 mt-0.5">${esc(s.desc)}</p>` : ''}</div>
           <div class="shrink-0 flex flex-col items-end gap-1.5">${(pm => pm ? `<span class="text-[10px] text-slate-400 line-through leading-none">${pm.was.toLocaleString()}</span><span class="text-xs font-extrabold text-brand-green leading-none">${pm.now.toLocaleString()} ${curLabel(s.cur)}</span><span class="px-1.5 py-0.5 rounded bg-brand-red text-white text-[9px] font-black leading-none">${pm.badge}</span>${pm.end ? `<span class="text-[9px] text-slate-400 leading-none">Until ${fmtEnd(pm.end)}</span>` : ''}` : `<span class="text-xs font-extrabold text-brand-green">${(s.price || 0).toLocaleString()} ${curLabel(s.cur)}</span>`)(promoOf(s, appState.selectedProvider))}
           ${canRequest ? (appState.svcRequests[reqKey(i)] ? '<span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-[10px] font-extrabold">✓ Requested</span>' : `<button onclick="requestService(${i})" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[10px] font-bold">Request</button>`) : ''}</div>
@@ -2938,6 +3163,11 @@
     // 14. FRENCH TRANSLATION FOR STATIC + DYNAMIC TEXT
     // ---------------------------------------------------------
     const FR = {
+      'Pro providers, closest first':'Prestataires Pro, les plus proches d’abord','Expand to 10 km & show all':'Élargir à 10 km et tout afficher','Try a wider radius, another category or status, or clear your search.':'Essayez un rayon plus large, une autre catégorie ou un autre statut, ou effacez votre recherche.','Filter':'Filtrer',
+      'All':'Tous','Open now':'Ouvert maintenant','★ Recommended':'★ Recommandés','More providers':'Autres prestataires','No providers found':'Aucun prestataire trouvé','Try another category or status, or clear your search.':'Essayez une autre catégorie ou un autre statut, ou effacez votre recherche.','Show all providers':'Voir tous les prestataires',
+      '📱 Mobile Money':'📱 Mobile Money','💳 Card':'💳 Carte','Pay with Visa or Mastercard':'Payer par Visa ou Mastercard','Card number':'Numéro de carte','Name on card':'Nom sur la carte','Expiry (MM/YY)':'Expiration (MM/AA)','CVC':'CVC','Card payment':'Paiement par carte','Processing your card':'Traitement de votre carte','Only Visa and Mastercard cards are accepted':'Seules les cartes Visa et Mastercard sont acceptées','⚠️ Only Visa and Mastercard cards are accepted':'⚠️ Seules les cartes Visa et Mastercard sont acceptées','⚠️ Enter a valid card number':'⚠️ Saisissez un numéro de carte valide','⚠️ Enter the name on the card':'⚠️ Saisissez le nom sur la carte','⚠️ Enter a valid expiry date (MM/YY)':'⚠️ Saisissez une date d’expiration valide (MM/AA)','⚠️ Enter the 3-digit CVC':'⚠️ Saisissez le code CVC',
+      '📞 Call & SMS number':'📞 Numéro d’appel & SMS','Primary number':'Numéro principal','Clients call this number, and text it by SMS when no WhatsApp is set.':'Les clients appellent ce numéro, et lui envoient un SMS si aucun WhatsApp n’est défini.','💬 Messaging':'💬 Messagerie','My WhatsApp is the same as my primary number':'Mon WhatsApp est le même que mon numéro principal','WhatsApp number':'Numéro WhatsApp','🌐 Social networks':'🌐 Réseaux sociaux',
+      'Sign in / Sign up':'Connexion / Inscription','What service do you need today?':'De quel service avez-vous besoin aujourd’hui ?','Search':'Rechercher','Barber':'Coiffeur','Plumber':'Plombier','AC repair':'Réparation clim','Electrician':'Électricien','Browse all providers near me':'Voir tous les prestataires près de moi',
       'Search a location':'Chercher un lieu','Set location on the map':'Définir sur la carte','Confirm location':'Confirmer le lieu','Use this pin':'Utiliser ce repère','Tap the map to drop a pin':'Touchez la carte pour placer un repère','Saves the location you pick above (search it, or set it on the map).':'Enregistre le lieu choisi ci-dessus (recherche ou carte).','📍 Saves the location you pick above (search it, or set it on the map).':'📍 Enregistre le lieu choisi ci-dessus (recherche ou carte).','Landmark note (e.g., gate colour, shop nearby)':'Point de repère (ex : couleur du portail, boutique proche)',
       'Choose Search Location':'Choisir la zone de recherche','Use live GPS, search any area, or pick a saved place':'GPS en direct, recherche de zone ou lieu enregistré',
       'Use Current GPS Location':'Utiliser ma position GPS','Search Area or Book for Someone Else':'Chercher une zone ou réserver pour quelqu’un',
@@ -3004,7 +3234,6 @@
  "Message": "Message",
  "Messaging": "Messagerie",
  "Mobile service travel radius": "Rayon de déplacement du service mobile",
- "No WhatsApp? Fill SMS only and clients will see an SMS button. If both are filled, only WhatsApp is shown.": "Pas de WhatsApp ? Renseignez seulement le SMS et les clients verront un bouton SMS. Si les deux sont remplis, seul WhatsApp s’affiche.",
  "Notifications": "Notifications",
  "Parents' House": "Maison des parents",
  "Pause / hide my listing": "Mettre en pause / masquer mon annonce",
@@ -3097,7 +3326,7 @@
  "Request": "Demander",
  "Select capital…": "Choisir le chef-lieu…",
  "Select commune / city…": "Choisir la commune / ville…",
- "Skip the coins and subscribe with Mobile Money (MTN MoMo, Moov Money, Celtiis Cash). Active right after payment.": "Sans les pièces, abonnez-vous avec Mobile Money (MTN MoMo, Moov Money, Celtiis Cash). Actif dès le paiement.",
+ "Skip the coins and subscribe with Mobile Money (MTN MoMo, Moov Money, Celtiis Cash) or a Visa / Mastercard card. Active right after payment.": "Sans les pièces, abonnez-vous avec Mobile Money (MTN MoMo, Moov Money, Celtiis Cash) ou une carte Visa / Mastercard. Actif dès le paiement.",
  "Switching is instant and no payment is taken.": "Le changement est instantané, sans paiement.",
  "Try sliding the distance filter up to 10 km or switching category to \"All\".": "Essayez d’augmenter la distance jusqu’à 10 km ou de choisir la catégorie « Tous ».",
  "Untitled": "Sans titre",
@@ -3623,6 +3852,7 @@
     const todayIdx = () => (new Date().getDay() + 6) % 7;
     const defaultHours = () => DAYS.map((d, i) => ({ open: i < 6, from: '08:00', to: '19:00' }));
     const hoursOf = p => p.hours || defaultHours();
+    providers.filter(p => p.closedToday).forEach(p => { p.hours = DAYS.map((d, i) => ({ open: i !== todayIdx(), from: '08:00', to: '19:00' })); }); // test shops that are always closed today
     // Overnight shifts: a closing time at or before the opening time means "closes the next day" (e.g. Sat 08:00-01:00).
     const hmin = x => +x.slice(0, 2) * 60 + +x.slice(3, 5);
     const isOvernight = h => !!(h && h.open && hmin(h.to) <= hmin(h.from));
@@ -3741,10 +3971,9 @@
       else { if (v >= price) return null; now = price - v; }
       return { now, was: price, end: pr.end || '', badge: pr.type === 'pct' ? `-${v}%` : `-${v.toLocaleString()} ${curLabel(s.cur)}` };
     }
-    const promoOf = (s, p) => planRank(planOf(p)) >= 1 ? promoCalc(s) : null; // promos only run on paid plans
+    const promoOf = (s, p) => promoCalc(s); // promos are available on every plan
     const fmtEnd = d => new Date(d + 'T00:00:00').toLocaleDateString(appState.lang === 'fr' ? 'fr-FR' : 'en-GB', { day: 'numeric', month: 'short' });
     function svcPromoUI(s, i) {
-      if (planRank(currentPlan()) < 1) return `<button type="button" onclick="lockedFeature('Promotions')" class="w-full text-left text-[11px] font-bold text-slate-500">🔒 Promotions are available on Plus and Pro</button>`;
       const pr = s.promo || { type: '', value: '', end: '' }, c = promoCalc(s);
       return `<div class="rounded-lg border border-dashed border-slate-300 bg-white p-2 space-y-1.5">
         <div class="flex items-center gap-2"><span class="text-[11px] font-extrabold text-slate-700 shrink-0">🏷️ Promo</span>
@@ -3835,7 +4064,7 @@
         name, initials: name.slice(0, 2).toUpperCase(), category: $id('biz-cat').value, bio: v('biz-desc'), logo: biz.logo,
         services: biz.services.map(({ _edit, ...x }) => x), portfolio: biz.portfolio.map(x => ({ ...x })), hours: JSON.parse(JSON.stringify(biz.hours)),
         phoneDisplay: v('biz-phone') || me().phoneDisplay, phone: v('biz-phone') ? phoneOf(v('biz-phone')) : me().phone,
-        whatsapp: v('biz-wa'), sms: v('biz-sms'), socials: { ig: v('biz-ig'), tt: v('biz-tt'), fb: v('biz-fb'), web: v('biz-web') },
+        waSame: $id('biz-wa-same').checked, whatsapp: $id('biz-wa-same').checked ? (v('biz-phone') || me().phoneDisplay || '') : v('biz-wa'), socials: { ig: v('biz-ig'), tt: v('biz-tt'), fb: v('biz-fb'), web: v('biz-web') },
         quartier: v('dash-quartier-input') || me().quartier, landmark: lm, commune: $id('dash-commune').value || me().commune,
         lat: PL.dash.lat, lng: PL.dash.lng, radiusKm: +$id('dash-radius-slider').value, mode: biz.mode
       };
@@ -3845,7 +4074,8 @@
       biz.services = p.services.map(s => ({ ...s })); biz.portfolio = (p.portfolio || []).map(x => ({ ...x })); biz.hours = JSON.parse(JSON.stringify(hoursOf(p))); biz.logo = p.logo || null;
       $id('biz-name').value = p.name; $id('biz-desc').value = p.bio || ''; descCount(); logoPaint();
       catSet('biz', p.category);
-      $id('biz-phone').value = p.phoneDisplay || ''; $id('biz-wa').value = p.whatsapp || ''; $id('biz-sms').value = p.sms || '';
+      $id('biz-phone').value = p.phoneDisplay || ''; const dg = x => String(x || '').replace(/\D/g, ''), same = p.waSame !== undefined ? !!p.waSame : (!!p.whatsapp && dg(p.whatsapp) === dg(p.phoneDisplay || p.phone));
+      $id('biz-wa-same').checked = same; $id('biz-wa').value = same ? '' : (p.whatsapp || ''); waSameChange();
       ['ig', 'tt', 'fb', 'web'].forEach(k => $id('biz-' + k).value = so[k] || '');
       $id('dash-quartier-input').value = p.quartier || ''; $id('dash-landmark-input').value = p.landmark || ''; $id('dash-radius-slider').value = p.radiusKm || 6; $id('dash-radius-label').textContent = (p.radiusKm || 6) + ' km';
       movePin('dash', p.lat, p.lng); fillFields('dash', DEPT_OF[p.commune] || null, p.commune, true, true);
@@ -3871,7 +4101,7 @@
       const gal = (p.portfolio || []).slice(0, PLANS[planOf(p)].portCap);
       const so = p.socials || {}, link = (v, base) => /^https?:/.test(v) ? v : base + v.replace(/^@/, '');
       const chips = [
-        (p.whatsapp || p.sms) && ['💬 ' + msgChannel(p).label, msgChannel(p).href], so.ig && ['📸 Instagram', link(so.ig, 'https://instagram.com/')],
+        ['💬 ' + msgChannel(p).label, msgChannel(p).href], so.ig && ['📸 Instagram', link(so.ig, 'https://instagram.com/')],
         so.tt && ['🎵 TikTok', link(so.tt, 'https://tiktok.com/@')], so.fb && ['👍 Facebook', link(so.fb, 'https://facebook.com/')], so.web && ['🌐 Website', link(so.web, 'https://')]
       ].filter(Boolean).map(([l, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener" ${l.startsWith('💬') ? `onclick="return !requireAccount('Create an account to message providers. You can still call them.')"` : ''} class="px-3 py-1.5 rounded-full bg-slate-100 text-[11px] font-bold text-slate-700">${l}</a>`).join('');
       $id('detail-extra').innerHTML = `
@@ -3955,30 +4185,36 @@
     }
 
 
-    // ---- Messaging channel: WhatsApp wins; SMS-only shows as SMS ----
+    // ---- Messagerie form: WhatsApp toggle + live hint ----
+    function waSameChange() { $id('biz-wa-wrap').classList.toggle('hidden', $id('biz-wa-same').checked); waHint(); }
+    function waHint() {
+      const same = $id('biz-wa-same').checked, wa = $id('biz-wa').value.trim(), ph = $id('biz-phone').value.trim();
+      $id('biz-msg-hint').textContent = same ? `Clients will see a WhatsApp button using your primary number${ph ? ' (' + ph + ')' : ''}.`
+        : wa ? 'Clients will see a WhatsApp button using this number.' : 'No WhatsApp set: clients will see an SMS button using your primary number.';
+    }
+    // ---- Messaging channel: WhatsApp if set, otherwise SMS to the primary number ----
     function msgChannel(p) {
       const d = x => String(x || '').replace(/[^\d+]/g, '');
       if (p.whatsapp) return { kind: 'wa', label: 'WhatsApp', href: 'https://wa.me/' + d(p.whatsapp).replace(/\D/g, '') };
-      if (p.sms) return { kind: 'sms', label: 'SMS', href: 'sms:' + (d(p.sms).startsWith('+') ? d(p.sms) : '+229' + d(p.sms)) };
-      return { kind: 'wa', label: 'WhatsApp', href: 'https://wa.me/' + String(p.phone).replace(/\D/g, '') };
+      return { kind: 'sms', label: 'SMS', href: 'sms:' + (d(p.phone).startsWith('+') ? d(p.phone) : '+229' + d(p.phone)) };
     }
 
     // ---- Subscription plans (demo) ----
     const PLANS = {
       free: { id: 'free', name: 'Free', price: 0, badge: '', pill: 'bg-slate-100 text-slate-700', svcCap: 4, portCap: 0, analytics: ['today', 'yesterday'],
-        feats: ['Standard proximity search up to 10 km', 'Call + WhatsApp + social links (Instagram, TikTok, Facebook, website)', 'Up to 4 services/products with text descriptions', 'Single cover/profile photo', 'Today + Yesterday analytics', 'Optional ✓ Verified checkmark (separate from paid plans)'] },
+        feats: ['Standard proximity search up to 10 km', 'Call + WhatsApp + social links (Instagram, TikTok, Facebook, website)', 'Up to 4 services/products with text descriptions', 'Promotions & discounts on any service', 'Single cover/profile photo', 'Today + Yesterday analytics', 'Optional ✓ Verified checkmark (separate from paid plans)'] },
       plus: { id: 'plus', name: 'Plus', price: 500, badge: '✦', pill: 'bg-sky-100 text-sky-800', svcCap: 12, portCap: 10, analytics: ['today', 'yesterday', '7D'],
         feats: ['Everything in Free', 'In-app booking requests (clients pick time & service)', 'Portfolio gallery: up to 10 photos', 'Up to 12 services/products with photos', 'Today, Yesterday + 7D analytics', '✦ Plus badge'] },
       pro: { id: 'pro', name: 'Pro', price: 1500, badge: '★', pill: 'bg-amber-100 text-amber-800', svcCap: Infinity, portCap: 20, analytics: ['today', 'yesterday', '7D', '30D', '1Y'],
         feats: ['Everything in Plus', 'Priority search placement above lower tiers', 'Unlimited services/products with photos', 'Portfolio up to 20+ photos with showcase / before-after tags', 'Full analytics: Today, Yesterday, 7D, 30D, 1Y', 'Multi-staff/team visibility & lead tracking', '★ Pro badge'] }
     };
     const PLAN_ORDER = ['free', 'plus', 'pro'], planRank = id => PLAN_ORDER.indexOf(id);
-    appState.plan = 'pro'; // demo default: the provider account starts on Pro
+    appState.plan = 'free'; // default: the provider account starts on Free
     const currentPlan = () => (wallet.pro > 0 && planRank('pro') > planRank(appState.plan)) ? 'pro' : appState.plan;
     const planOf = p => p.id === me().id ? currentPlan() : (p.plan || 'free');
     const canBook = p => p.id !== me().id || planRank(currentPlan()) >= 1;
     const DAY_MS = 86400000;
-    appState.planEnd = Date.now() + 30 * DAY_MS; // subscription end timestamp (demo: 30 days after choosing a paid plan)
+    appState.planEnd = 0; // subscription end timestamp (set to 30 days after choosing a paid plan; Free never expires)
     const fmtDate = t => new Date(t).toLocaleDateString(appState.lang === 'fr' ? 'fr-FR' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
     function planExpiry() { // -> { at, days } or null when the effective plan never expires (Free)
       const cur = currentPlan(); if (cur === 'free') return null;
@@ -3997,6 +4233,7 @@
     function planBadgeHTML(p) { const id = planOf(p); if (id === 'free') return ''; const d = PLANS[id]; return ` <span class="shrink-0 whitespace-nowrap ml-1 px-1.5 py-0.5 rounded-full text-[9px] font-extrabold align-middle ${d.pill}">${d.badge} ${d.name}</span>`; }
     function syncClientSide() { // mirror plan changes on what clients see
       try { renderClientDashboard(); } catch (e) {}
+      try { const f = $id('modal-favorites'); if (f && !f.classList.contains('hidden')) renderFavorites(); } catch (e) {}
       const m = $id('modal-provider-detail');
       if (m && !m.classList.contains('hidden') && appState.selectedProvider && appState.selectedProvider.id === me().id) {
         const prev = !$id('preview-pill').classList.contains('hidden'), tabHidden = $id('dpane-services').classList.contains('hidden');
@@ -4109,14 +4346,26 @@
       { id: 'moov', name: 'Moov Money', sub: 'Moov Africa', dot: 'bg-sky-500' },
       { id: 'celtiis', name: 'Celtiis Cash', sub: 'Celtiis Bénin', dot: 'bg-emerald-500' }
     ];
-    const pay = { plan: null, op: null, phone: '', step: 'form', ref: '' };
-    function openPay(id) { Object.assign(pay, { plan: id, op: null, phone: '', step: 'form', ref: '' }); renderPay(); $id('pay-sheet').classList.remove('hidden'); }
+    const pay = { plan: null, method: 'momo', op: null, phone: '', card: { num: '', name: '', exp: '', cvc: '' }, step: 'form', ref: '' };
+    function openPay(id) { Object.assign(pay, { plan: id, method: 'momo', op: null, phone: '', card: { num: '', name: '', exp: '', cvc: '' }, step: 'form', ref: '' }); renderPay(); $id('pay-sheet').classList.remove('hidden'); }
     function closePay() { if (pay.step === 'wait') return; $id('pay-sheet').classList.add('hidden'); }
     function payOp(id) { pay.op = id; renderPay(); }
+    function payMethod(m) { pay.method = m; renderPay(); }
+    const cardBrand = n => { const d = String(n).replace(/\D/g, ''); return /^4/.test(d) ? 'visa' : /^(5[1-5]|2(2[2-9]\d|[3-6]\d\d|7[01]\d|720))/.test(d) ? 'mastercard' : ''; };
+    const visaLogo = on => `<span class="px-2 py-1 rounded-md border ${on ? 'border-[#1A1F71] bg-white' : 'border-slate-200 bg-white opacity-50'} text-[11px] font-black italic tracking-tight text-[#1A1F71]">VISA</span>`;
+    const mcLogo = on => `<span class="px-2 py-1 rounded-md border ${on ? 'border-slate-400 bg-white' : 'border-slate-200 bg-white opacity-50'} inline-flex items-center"><span class="w-3.5 h-3.5 rounded-full bg-[#EB001B]"></span><span class="w-3.5 h-3.5 rounded-full bg-[#F79E1B] -ml-1.5 opacity-90"></span></span>`;
+    function cardLogos() { const b = cardBrand(pay.card.num); return visaLogo(b === 'visa' || !b) + mcLogo(b === 'mastercard' || !b); }
+    function cardNum(el) { const d = el.value.replace(/\D/g, '').slice(0, 19); el.value = d.replace(/(.{4})/g, '$1 ').trim(); pay.card.num = el.value; const l = $id('pay-card-logos'); if (l) l.innerHTML = cardLogos(); }
+    function cardExp(el) { let d = el.value.replace(/\D/g, '').slice(0, 4); if (d.length >= 3) d = d.slice(0, 2) + '/' + d.slice(2); el.value = d; pay.card.exp = d; }
+    function cardCvc(el) { el.value = el.value.replace(/\D/g, '').slice(0, 4); pay.card.cvc = el.value; }
+    function payLabel() { return pay.method === 'card' ? (cardBrand(pay.card.num) === 'mastercard' ? 'Mastercard' : 'Visa') + ' •••• ' + pay.card.num.replace(/\D/g, '').slice(-4) : (MM_OPS.find(o => o.id === pay.op) || {}).name; }
     function renderPay() {
-      const pl = PLANS[pay.plan], el = $id('pay-sheet'), op = MM_OPS.find(o => o.id === pay.op);
+      const pl = PLANS[pay.plan], el = $id('pay-sheet'), op = MM_OPS.find(o => o.id === pay.op), card = pay.method === 'card';
       let body;
-      if (pay.step === 'wait') body = `
+      if (pay.step === 'wait') body = card ? `
+        <div class="py-8 text-center space-y-3"><div class="w-12 h-12 mx-auto rounded-full border-4 border-slate-200 border-t-brand-green animate-spin"></div>
+        <p class="text-sm font-extrabold text-slate-900">Processing your card</p>
+        <p class="text-[11px] text-slate-600 px-4">Charging <b>${fcfa(pl.price)}</b> to <b>${esc(payLabel())}</b>. Please don’t close this screen.</p></div>` : `
         <div class="py-8 text-center space-y-3"><div class="w-12 h-12 mx-auto rounded-full border-4 border-slate-200 border-t-brand-green animate-spin"></div>
         <p class="text-sm font-extrabold text-slate-900">Check your phone</p>
         <p class="text-[11px] text-slate-600 px-4">A ${op.name} prompt for <b>${fcfa(pl.price)}</b> was sent to <b>${esc(pay.phone)}</b>. Enter your Mobile Money PIN to approve.</p></div>`;
@@ -4124,22 +4373,46 @@
         <div class="py-6 text-center space-y-2"><div class="w-14 h-14 mx-auto rounded-full bg-emerald-100 text-3xl flex items-center justify-center">✅</div>
         <p class="text-sm font-extrabold text-slate-900">Payment received</p>
         <p class="text-[11px] text-slate-600">${pl.badge} ${pl.name} plan is now active until <b>${fmtDate(appState.planEnd)}</b>.</p>
-        <p class="text-[10px] text-slate-400">Ref ${pay.ref} • ${op.name} • ${fcfa(pl.price)}</p></div>
+        <p class="text-[10px] text-slate-400">Ref ${pay.ref} • ${esc(payLabel())} • ${fcfa(pl.price)}</p></div>
         <button onclick="closePay()" class="w-full py-3 rounded-xl bg-brand-green text-white text-sm font-extrabold">Done</button>`;
       else body = `
         <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 flex items-center justify-between"><div><p class="text-xs font-extrabold text-slate-900">${pl.badge} ${pl.name} plan</p><p class="text-[11px] text-slate-500">30 days of access</p></div><p class="text-base font-black text-slate-900">${fcfa(pl.price)}</p></div>
+        <div class="grid grid-cols-2 gap-0.5 bg-slate-100 p-0.5 rounded-xl">
+          <button onclick="payMethod('momo')" class="py-2 rounded-lg text-xs font-bold ${!card ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'}">📱 Mobile Money</button>
+          <button onclick="payMethod('card')" class="py-2 rounded-lg text-xs font-bold ${card ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'}">💳 Card</button>
+        </div>
+        ${card ? `
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between"><p class="lbl !mb-0">Pay with Visa or Mastercard</p><span id="pay-card-logos" class="flex items-center gap-1.5">${cardLogos()}</span></div>
+          <div><label class="lbl">Card number</label><input type="text" inputmode="numeric" autocomplete="cc-number" class="inp font-mono" placeholder="1234 5678 9012 3456" value="${esc(pay.card.num)}" oninput="cardNum(this)" /></div>
+          <div><label class="lbl">Name on card</label><input type="text" autocomplete="cc-name" class="inp" placeholder="e.g., Koffi Mensah" value="${esc(pay.card.name)}" oninput="pay.card.name=this.value" /></div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div><label class="lbl">Expiry (MM/YY)</label><input type="text" inputmode="numeric" autocomplete="cc-exp" class="inp font-mono" placeholder="MM/YY" value="${esc(pay.card.exp)}" oninput="cardExp(this)" /></div>
+            <div><label class="lbl">CVC</label><input type="password" inputmode="numeric" autocomplete="cc-csc" class="inp font-mono" placeholder="123" value="${esc(pay.card.cvc)}" oninput="cardCvc(this)" /></div>
+          </div>
+        </div>` : `
         <div><p class="lbl">Pay with Mobile Money</p><div class="space-y-1.5">${MM_OPS.map(o => `
           <button onclick="payOp('${o.id}')" class="w-full flex items-center gap-3 p-2.5 rounded-xl border-2 ${pay.op === o.id ? 'border-brand-green bg-emerald-50' : 'border-slate-200 bg-white'} text-left"><span class="w-3 h-3 rounded-full ${o.dot}"></span><span class="flex-1"><span class="block text-xs font-extrabold text-slate-900">${o.name}</span><span class="block text-[10px] text-slate-500">${o.sub}</span></span><span class="text-brand-green font-black">${pay.op === o.id ? '✓' : ''}</span></button>`).join('')}</div></div>
-        <div><label class="lbl">Mobile Money number</label><input type="tel" class="inp" placeholder="+229 01 97 12 34 56" value="${esc(pay.phone)}" oninput="pay.phone=this.value" /></div>
+        <div><label class="lbl">Mobile Money number</label><input type="tel" class="inp" placeholder="+229 01 97 12 34 56" value="${esc(pay.phone)}" oninput="pay.phone=this.value" /></div>`}
         <button onclick="payGo()" class="w-full py-3 rounded-xl bg-brand-green text-white text-sm font-extrabold">Pay ${fcfa(pl.price)}</button>
         <p class="text-[10px] text-slate-400 text-center">Demo: no real charge is made.</p>`;
       el.innerHTML = `<div class="bg-white rounded-t-3xl max-h-[90%] overflow-y-auto no-scrollbar p-5 space-y-3 shadow-2xl">
-        <div class="flex items-center justify-between"><h3 class="text-base font-extrabold text-slate-900">${pay.step === 'form' ? 'Upgrade to ' + pl.name : 'Mobile Money'}</h3>${pay.step === 'wait' ? '' : `<button onclick="closePay()" aria-label="Close" class="p-2 rounded-full bg-slate-100 text-slate-600"><i data-lucide="x" class="w-4 h-4"></i></button>`}</div>${body}</div>`;
+        <div class="flex items-center justify-between"><h3 class="text-base font-extrabold text-slate-900">${pay.step === 'form' ? 'Upgrade to ' + pl.name : (card ? 'Card payment' : 'Mobile Money')}</h3>${pay.step === 'wait' ? '' : `<button onclick="closePay()" aria-label="Close" class="p-2 rounded-full bg-slate-100 text-slate-600"><i data-lucide="x" class="w-4 h-4"></i></button>`}</div>${body}</div>`;
       lucide.createIcons();
     }
     function payGo() {
-      if (!pay.op) return showToast('⚠️ Choose a Mobile Money service');
-      if (pay.phone.replace(/\D/g, '').length < 8) return showToast('⚠️ Enter a valid Mobile Money number');
+      if (pay.method === 'card') {
+        const c = pay.card, d = c.num.replace(/\D/g, ''), br = cardBrand(d);
+        if (!br) return showToast('⚠️ Only Visa and Mastercard cards are accepted');
+        if (d.length < (br === 'visa' ? 13 : 16)) return showToast('⚠️ Enter a valid card number');
+        if (!c.name.trim()) return showToast('⚠️ Enter the name on the card');
+        const m = c.exp.match(/^(\d{2})\/(\d{2})$/), now = new Date();
+        if (!m || +m[1] < 1 || +m[1] > 12 || (2000 + +m[2]) * 12 + +m[1] < now.getFullYear() * 12 + now.getMonth() + 1) return showToast('⚠️ Enter a valid expiry date (MM/YY)');
+        if (c.cvc.length < 3) return showToast('⚠️ Enter the 3-digit CVC');
+      } else {
+        if (!pay.op) return showToast('⚠️ Choose a Mobile Money service');
+        if (pay.phone.replace(/\D/g, '').length < 8) return showToast('⚠️ Enter a valid Mobile Money number');
+      }
       pay.step = 'wait'; renderPay();
       setTimeout(() => { pay.ref = 'VZ-' + Math.random().toString(36).slice(2, 8).toUpperCase(); setPlan(pay.plan); pay.step = 'done'; renderPay(); }, 3000);
     }
@@ -4220,7 +4493,7 @@
           </div>`; }).join('')}</div></div>
         <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-2.5">
           <div><h3 class="text-sm font-extrabold text-slate-900">Prefer to pay instead?</h3>
-          <p class="text-[11px] text-slate-500">Skip the coins and subscribe with Mobile Money (MTN MoMo, Moov Money, Celtiis Cash). Active right after payment.</p></div>
+          <p class="text-[11px] text-slate-500">Skip the coins and subscribe with Mobile Money (MTN MoMo, Moov Money, Celtiis Cash) or a Visa / Mastercard card. Active right after payment.</p></div>
           <div class="grid grid-cols-2 gap-2">
             <button onclick="openPlans(); openPay('plus')" class="py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-800 text-center">✦ Plus<span class="block text-[10px] font-semibold text-slate-500">500 FCFA / month</span></button>
             <button onclick="openPlans(); openPay('pro')" class="py-2.5 rounded-xl bg-brand-green text-white text-xs font-bold text-center">★ Pro<span class="block text-[10px] font-semibold text-emerald-100">1,500 FCFA / month</span></button>
@@ -4272,7 +4545,7 @@
     // Initialize App on Load
     window.addEventListener('DOMContentLoaded', () => {
       initDepartmentDropdowns();
-      renderClientDashboard();
+      renderClientDashboard(); appState.guest = true; applyGuestUI(); updateLocationHeaderUI();
       updateNotifBadge();
       renderProviderDashboard(); updateProvBadge();
       lucide.createIcons();
