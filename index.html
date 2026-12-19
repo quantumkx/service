@@ -41,6 +41,9 @@
       -webkit-tap-highlight-color: transparent;
     }
 
+    /* Toggle switches hide their checkbox with .sr-only (absolute): anchor it to its label so focusing it never scrolls the phone frame */
+    label:has(> input.sr-only){position:relative}
+
     /* Custom Scrollbar for Mobile Frame */
     .no-scrollbar::-webkit-scrollbar {
       display: none;
@@ -842,10 +845,12 @@
           <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-2.5">
             <div class="sticky top-0 z-10 -mx-4 -mt-4 px-4 py-2.5 bg-white/95 backdrop-blur border-b border-slate-100 rounded-t-2xl flex items-center justify-between gap-2">
               <p id="svc-count" class="text-xs font-extrabold text-slate-800"></p>
-              <button type="button" onclick="svcAdd(true)" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-[11px] font-bold">+ Add</button>
+              <div class="flex items-center gap-1.5"><button id="svc-select-btn" type="button" onclick="svcSelToggle()" class="hidden px-2.5 py-1.5 rounded-lg border border-slate-200 text-slate-600 text-[11px] font-bold">Select</button><button type="button" onclick="svcAdd(true)" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-[11px] font-bold">+ Add</button></div>
             </div>
+            <div id="svc-toolbar" class="space-y-2"></div>
             <div id="biz-services" class="space-y-2.5"></div>
             <button type="button" onclick="svcAdd()" class="w-full py-2.5 rounded-xl border-2 border-dashed border-slate-300 text-xs font-bold text-slate-600 hover:border-brand-green hover:text-brand-green">+ Add product / service</button>
+            <div id="svc-bulkbar" class="sticky bottom-3 z-10"></div>
           </div>
           </div>
 
@@ -948,6 +953,7 @@
         </header>
         <div id="plans-body" class="flex-1 overflow-y-auto no-scrollbar p-4 space-y-4"></div>
         <div id="pay-sheet" class="hidden absolute inset-0 z-10 bg-slate-900/60 flex flex-col justify-end"></div>
+        <div id="cancel-sheet" class="hidden absolute inset-0 z-10 bg-slate-900/60 flex flex-col justify-end"></div>
       </div>
 
       <!-- ============ PROVIDER NOTIFICATIONS PAGE ============ -->
@@ -979,12 +985,12 @@
       <div id="svc-grid" class="flex-1 overflow-y-auto no-scrollbar px-4 pb-6 grid grid-cols-2 gap-3 content-start"></div>
     </div>
 
-    <!-- MY FREQUENT SERVICES (client picks up to 5 for the home row) -->
+    <!-- MY FREQUENT SERVICES (client picks up to 4 for the home row) -->
     <div id="modal-my-services" class="hidden absolute inset-0 bg-white z-40 flex flex-col animate-slide-up">
       <div class="px-4 pt-4 pb-3 border-b border-slate-100 flex items-center gap-3">
         <button type="button" onclick="closeModal('modal-my-services')" aria-label="Back" class="w-10 h-10 shrink-0 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center"><i data-lucide="arrow-left" class="w-5 h-5"></i></button>
-        <div class="flex-1 min-w-0"><h3 class="text-base font-extrabold text-slate-900">My frequent services</h3><p class="text-[11px] text-slate-500">Choose up to 5 services. They show first on your home screen.</p></div>
-        <span id="my-svc-count" class="shrink-0 px-2.5 py-1 rounded-full bg-emerald-50 text-brand-green text-xs font-extrabold">0 / 5</span>
+        <div class="flex-1 min-w-0"><h3 class="text-base font-extrabold text-slate-900">My frequent services</h3><p class="text-[11px] text-slate-500">Choose up to 4 services. They show first on your home screen.</p></div>
+        <span id="my-svc-count" class="shrink-0 px-2.5 py-1 rounded-full bg-emerald-50 text-brand-green text-xs font-extrabold">0 / 4</span>
       </div>
       <div id="my-svc-grid" class="flex-1 overflow-y-auto no-scrollbar px-4 py-4 grid grid-cols-2 gap-3 content-start"></div>
       <div class="px-4 py-3 border-t border-slate-100 flex gap-2">
@@ -1178,6 +1184,8 @@
               </div>
             </a>
           </div>
+
+          <div id="detail-socials" class="flex flex-wrap gap-2 -mt-1"></div>
 
           <!-- Location & Landmark Card -->
           <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
@@ -1510,6 +1518,8 @@
         reviews: 64,
         phone: '+2290197123456',
         phoneDisplay: '+229 01 97 12 34 56',
+        whatsapp: '+229 01 97 12 34 56',
+        socials: { ig: '@salonmasterkoffi', tt: '@salonmasterkoffi', fb: 'salonmasterkoffi', web: 'https://salonmasterkoffi.bj' },
         department: 'Littoral',
         commune: 'Cotonou',
         quartier: 'Haie Vive',
@@ -1560,6 +1570,7 @@
         reviews: 53,
         phone: '+2290195778899',
         phoneDisplay: '+229 01 95 77 88 99',
+        whatsapp: '+229 01 95 77 88 99',
         department: 'Littoral',
         commune: 'Cotonou',
         quartier: 'Fidjrossè',
@@ -1610,6 +1621,7 @@
         reviews: 82,
         phone: '+2290197881122',
         phoneDisplay: '+229 01 97 88 11 22',
+        whatsapp: '+229 01 97 88 11 22',
         department: 'Littoral',
         commune: 'Cotonou',
         quartier: 'Akpakpa',
@@ -1660,6 +1672,7 @@
         reviews: 33,
         phone: '+2290161998877',
         phoneDisplay: '+229 01 61 99 88 77',
+        whatsapp: '+229 01 61 99 88 77',
         department: 'Atlantique',
         commune: 'Abomey-Calavi',
         quartier: 'Godomey',
@@ -1710,6 +1723,7 @@
         reviews: 38,
         phone: '+2290196111001',
         phoneDisplay: '+229 01 96 11 10 01',
+        whatsapp: '+229 01 96 11 10 01',
         department: 'Littoral',
         commune: 'Cotonou',
         quartier: 'Akpakpa',
@@ -1762,6 +1776,7 @@
         reviews: 51,
         phone: '+2290196111003',
         phoneDisplay: '+229 01 96 11 10 03',
+        whatsapp: '+229 01 96 11 10 03',
         department: 'Littoral',
         commune: 'Cotonou',
         quartier: 'Cadjèhoun',
@@ -1825,7 +1840,7 @@
     };
     providers.forEach(p => {
       const sd = SEED_EXTRA[p.category]; if (!sd) return;
-      sd.x.forEach(([name, price]) => { if (p.services.length < 6 && !p.services.some(s => s.name === name)) p.services.push({ name, price }); });
+      sd.x.forEach(([name, price]) => { if (p.services.length < 5 && !p.services.some(s => s.name === name)) p.services.push({ name, price }); });
       p.services.forEach((s, i) => { if (!s.photo) s.photo = svcPic(sd.e[i % sd.e.length], i); });
     });
 
@@ -2255,9 +2270,9 @@
       const finalCats = [allCat, ...sortedOthers];
 
       // Show only "All" + the few nearest categories (+ the active one); everything else lives on the "All services" page
-      const MAX_PILLS = 5;
+      const MAX_PILLS = 4;
       appState._defaultCats = sortedOthers.slice(0, MAX_PILLS).map(c => c.id);
-      // The client can replace the default (nearest) services with their own picks, up to 5
+      // The client can replace the default (nearest) services with their own picks, up to 4
       let shown = appState.favCats ? appState.favCats.map(id => sortedOthers.find(c => c.id === id)).filter(Boolean) : sortedOthers.slice(0, MAX_PILLS);
       const active = sortedOthers.find(c => c.id === appState.selectedCategory);
       if (active && !shown.includes(active)) shown = [active, ...shown.slice(0, MAX_PILLS - 1)];
@@ -2280,16 +2295,16 @@
       document.getElementById('category-pills-container').innerHTML = [allCat, ...shown].map(pill).join('') + more;
     }
 
-    // ---- Client: edit the services shown on the home row (default = nearest; custom = up to 5 picks) ----
+    // ---- Client: edit the services shown on the home row (default = nearest; custom = up to 4 picks) ----
     appState.favCats = null; let myCatsDraft = [];
     function openMyServicesEditor() {
       myCatsDraft = appState.favCats ? [...appState.favCats] : [...(appState._defaultCats || [])];
       renderMyServices(); gid('modal-my-services').classList.remove('hidden'); lucide.createIcons();
     }
     function renderMyServices() {
-      gid('my-svc-count').textContent = `${myCatsDraft.length} / 5`;
+      gid('my-svc-count').textContent = `${myCatsDraft.length} / 4`;
       gid('my-svc-grid').innerHTML = CATEGORIES.filter(c => c.id !== 'All').map(c => {
-        const on = myCatsDraft.includes(c.id), full = !on && myCatsDraft.length >= 5;
+        const on = myCatsDraft.includes(c.id), full = !on && myCatsDraft.length >= 4;
         return `<button type="button" onclick="toggleMyService('${c.id}')" class="relative p-4 rounded-2xl border ${on ? 'border-brand-green bg-emerald-50' : 'border-slate-200 bg-white'} ${full ? 'opacity-40' : ''} flex flex-col items-center gap-2 text-center transition">
           ${on ? '<span class="absolute top-2 right-2 w-5 h-5 rounded-full bg-brand-green text-white text-[11px] font-bold flex items-center justify-center">✓</span>' : ''}
           <span class="text-2xl">${c.icon}</span><span class="text-xs font-extrabold text-slate-800">${c.label}</span></button>`;
@@ -2298,7 +2313,7 @@
     function toggleMyService(id) {
       const i = myCatsDraft.indexOf(id);
       if (i >= 0) myCatsDraft.splice(i, 1);
-      else if (myCatsDraft.length >= 5) return showToast('⚠️ You can pick up to 5 services');
+      else if (myCatsDraft.length >= 4) return showToast('⚠️ You can pick up to 4 services');
       else myCatsDraft.push(id);
       renderMyServices();
     }
@@ -2625,7 +2640,7 @@
       callBtn.href = `tel:${p.phone}`;
       document.getElementById('detail-phone-display').textContent = p.phoneDisplay;
       document.getElementById('detail-msg-btn').href = msgChannel(p).href;
-      document.getElementById('detail-msg-label').textContent = msgChannel(p).kind === 'sms' ? 'SMS' : 'Message';
+      document.getElementById('detail-msg-label').textContent = msgChannel(p).label;
       document.getElementById('booking-section').classList.toggle('hidden', !canBook(p));
 
       // Universal Default Maps App link: opens Apple Maps / Google Maps / Waze natively on mobile
@@ -3293,7 +3308,7 @@
  "ACTIVE": "ACTIF",
  "ARCHIVED": "ARCHIVÉ",
  "CURRENT": "ACTUEL",
- "Cancel subscription": "Résilier l’abonnement",
+ "Cancel subscription": "Annuler l’abonnement",
  "Check your phone": "Vérifiez votre téléphone",
  "Clients trust what they can see. A gallery lets you show real photos of past work, your shop setup or finished jobs, so they can judge your quality before they book.": "Les clients font confiance à ce qu’ils voient. Une galerie vous permet de montrer de vraies photos de vos travaux, de votre atelier ou de vos réalisations, pour qu’ils jugent votre qualité avant de réserver.",
  "Compare all plans": "Comparer tous les plans",
@@ -3602,7 +3617,7 @@
       '✅ Signed in with Google. Provider Dashboard ready': '✅ Connecté avec Google. Votre espace prestataire est prêt',
       '📍 Signed in with Google! Sorting pros around your GPS...': '📍 Connecté avec Google ! Tri des pros autour de votre GPS...'
     });
-    Object.assign(FR, {"Barbers": "Barbiers", "Plumbers": "Plombiers", "Electricians": "Électriciens", "AC Repair": "Climatisation", "Mechanics": "Mécaniciens", "Tailors": "Couturiers", "Cleaners": "Nettoyage", "Tutors": "Répétiteurs", "All": "Tous", "My frequent services": "Mes services fréquents", "Choose up to 5 services. They show first on your home screen.": "Choisissez jusqu’à 5 services. Ils s’affichent en premier sur votre accueil.", "Reset to default": "Rétablir par défaut", "Edit my services": "Modifier mes services", "⚠️ You can pick up to 5 services": "⚠️ Vous pouvez choisir jusqu’à 5 services", "✅ Your services were updated": "✅ Vos services ont été mis à jour", "↩️ Default services restored": "↩️ Services par défaut rétablis"});
+    Object.assign(FR, {"Barbers": "Barbiers", "Plumbers": "Plombiers", "Electricians": "Électriciens", "AC Repair": "Climatisation", "Mechanics": "Mécaniciens", "Tailors": "Couturiers", "Cleaners": "Nettoyage", "Tutors": "Répétiteurs", "All": "Tous", "My frequent services": "Mes services fréquents", "Choose up to 4 services. They show first on your home screen.": "Choisissez jusqu’à 4 services. Ils s’affichent en premier sur votre accueil.", "Reset to default": "Rétablir par défaut", "Edit my services": "Modifier mes services", "⚠️ You can pick up to 4 services": "⚠️ Vous pouvez choisir jusqu’à 4 services", "✅ Your services were updated": "✅ Vos services ont été mis à jour", "↩️ Default services restored": "↩️ Services par défaut rétablis"});
     const origTxt = new WeakMap(), origPh = new WeakMap();
     function trFR(t) {
       const k = t.replace(/\s+/g, ' ').trim();
@@ -3623,6 +3638,53 @@
         else if (origPh.has(el)) { el.placeholder = origPh.get(el); origPh.delete(el); }
       });
     }
+
+    Object.assign(FR, {
+      'Cancel subscription': 'Annuler l’abonnement', 'Resume subscription': 'Reprendre l’abonnement',
+      'Cancel your Plus plan?': 'Annuler votre plan Plus ?', 'Cancel your Pro plan?': 'Annuler votre plan Pro ?',
+      'Tell us why you’re leaving. It helps us improve.': 'Dites-nous pourquoi vous partez. Cela nous aide à nous améliorer.',
+      'Too expensive': 'Trop cher', 'Not enough clients or bookings': 'Pas assez de clients ou de réservations',
+      'Missing features I need': 'Il manque des fonctionnalités dont j’ai besoin', 'Taking a break from my business': 'Je fais une pause dans mon activité',
+      'Switching to another platform': 'Je passe à une autre plateforme', 'Technical problems': 'Problèmes techniques', 'Other': 'Autre',
+      'Tell us more (optional)': 'Dites-nous en plus (facultatif)', 'Keep my plan': 'Garder mon plan', 'Confirm cancellation': 'Confirmer l’annulation',
+      'Subscription cancelled': 'Abonnement annulé', '⚠️ Please choose a reason': '⚠️ Veuillez choisir un motif', '✅ Subscription resumed': '✅ Abonnement repris'
+    });
+    FR_PAT.unshift(
+      [/^You’ll keep your (.+) plan until (.+)\. After that your account switches to Free\.$/, 'Vous gardez votre plan $1 jusqu’au $2. Ensuite, votre compte passe en Gratuit.'],
+      [/^You keep your (.+) plan until (.+)\. You won’t be charged again\.$/, 'Vous gardez votre plan $1 jusqu’au $2. Aucun nouveau prélèvement.'],
+      [/^Cancelled • ends (.+) • (\d+) days? left$/, 'Annulé • se termine le $1 • $2 jour(s) restant(s)'],
+      [/^Your (.+) plan stays active until (.+)\.$/, 'Votre plan $1 reste actif jusqu’au $2.']
+    );
+
+    Object.assign(FR, {
+      'Active': 'Actifs', 'Archived': 'Archivés', '🗄️ Archive all': '🗄️ Tout archiver', '♻️ Restore all': '♻️ Tout restaurer', 'Tap to confirm': 'Touchez pour confirmer',
+      'No archived services.': 'Aucun service archivé.', 'No active services.': 'Aucun service actif.'
+    });
+    FR_PAT.unshift(
+      [/^🗄️ (\d+) services? archived: hidden from clients until you restore (?:it|them)$/, '🗄️ $1 service(s) archivé(s) : masqué(s) aux clients jusqu’à restauration'],
+      [/^✅ (\d+) services? restored: visible to clients again$/, '✅ $1 service(s) restauré(s) : de nouveau visible(s) aux clients'],
+      [/^✅ (\d+) restored\. (\d+) stay archived: your (.+) plan allows (\d+) active services$/, '✅ $1 restauré(s). $2 restent archivés : votre plan $3 autorise $4 services actifs']
+    );
+
+    Object.assign(FR, {
+      'Service limit reached': 'Limite de services atteinte', 'Archive a service to free a slot': 'Archivez un service pour libérer une place', 'Not now': 'Plus tard'
+    });
+    FR_PAT.unshift(
+      [/^The (.+) plan allows (\d+) active services and you already have (\d+)\.$/, 'Le plan $1 permet $2 services actifs et vous en avez déjà $3.'],
+      [/^(\d+) \/ (\d+) active(?: • (\d+) archived \(archived services don’t count\))?$/, (m, a, c, r) => `${a} / ${c} actifs` + (r ? ` • ${r} archivés (les services archivés ne comptent pas)` : '')],
+      [/^(\d+) \/ (\d+) active • (\d+) archived$/, '$1 / $2 actifs • $3 archivés'],
+      [/^(\d+) active • Unlimited(?: • (\d+) archived)?$/, (m, a, r) => `${a} actifs • Illimité` + (r ? ` • ${r} archivés` : '')],
+      [/^(\d+) active • (\d+) archived$/, '$1 actifs • $2 archivés'],
+      [/^(\d+) active • limit (\d+)(?: • (\d+) archived)?$/, (m, a, c, r) => `${a} actifs • limite ${c}` + (r ? ` • ${r} archivés` : '')],
+      [/^Upgrade to (.+): unlimited services$/, 'Passer à $1 : services illimités'],
+      [/^Upgrade to (.+): up to (\d+) services$/, 'Passer à $1 : jusqu’à $2 services']
+    );
+
+    Object.assign(FR, { 'Select': 'Sélectionner', 'Select all': 'Tout sélectionner', 'None': 'Aucun', 'Confirm delete': 'Confirmer la suppression' });
+    FR_PAT.unshift(
+      [/^(\d+) selected$/, '$1 sélectionné(s)'],
+      [/^🗑 (\d+) services? deleted$/, '🗑 $1 service(s) supprimé(s)']
+    );
     function applyLangDOM() { walkLang(document.getElementById('app-frame')); }
     new MutationObserver(ms => {
       if (appState.lang !== 'fr') return;
@@ -4020,8 +4082,8 @@
     function svcPromoSet(i, k, v) { biz.services[i].promo = { ...biz.services[i].promo, [k]: v }; const el = $id('promo-prev-' + i); if (el) el.innerHTML = promoPrevText(biz.services[i]); markDirty(); }
     const svcActive = () => biz.services.filter(x => !x.archived).length;
     function svcRender() {
-      const arch = biz.services.length - svcActive(); $id('svc-count').textContent = `${svcActive()} active` + (arch ? ` • ${arch} archived` : '');
-      $id('biz-services').innerHTML = biz.services.map((s, i) => s._edit ? `
+      const arch = biz.services.length - svcActive(); { const cap = PLANS[currentPlan()].svcCap; $id('svc-count').textContent = (cap === Infinity ? `${svcActive()} active • Unlimited` : svcActive() > cap ? `${svcActive()} active • limit ${cap}` : `${svcActive()} / ${cap} active`) + (arch ? ` • ${arch} archived` : ''); }
+      svcBar(); $id('biz-services').innerHTML = biz.services.map((s, i) => (!s._edit && svcFilter !== 'all' && (svcFilter === 'archived') !== !!s.archived) ? '' : s._edit ? `
         <div id="svc-card-${i}" class="p-3 rounded-xl border-2 border-brand-green bg-white space-y-2 scroll-mt-16">
           <p class="text-[10px] font-extrabold uppercase tracking-wider text-brand-green">Editing</p>
           <input class="inp" placeholder="Name" value="${esc(s.name)}" oninput="svcSet(${i},'name',this.value)" />
@@ -4031,8 +4093,8 @@
           <div class="flex items-center gap-2">${s.photo ? `<img src="${s.photo}" class="w-9 h-9 rounded-lg object-cover" alt="">` : ''}<label class="text-[11px] font-bold text-brand-green cursor-pointer">📷 ${s.photo ? 'Change' : 'Add'} photo<input type="file" accept="image/*" class="hidden" onchange="svcPhoto(${i},this)" /></label></div>
           <div class="flex gap-2 pt-1"><button type="button" aria-label="Delete service" onclick="svcDelAsk(${i})" class="px-3 py-2 rounded-xl border text-xs font-bold ${svcDelPending === i ? 'bg-red-600 text-white border-red-600' : 'bg-white border-red-200 text-red-600'}">${svcDelPending === i ? 'Tap to confirm' : '🗑 Delete'}</button><button type="button" onclick="svcDone(${i})" class="flex-1 py-2 rounded-xl bg-brand-green text-white text-xs font-bold">Done</button></div>
         </div>` : `
-        <div class="p-3 rounded-xl border border-slate-200 ${s.archived ? 'bg-slate-100' : 'bg-slate-50'} space-y-2.5">
-          <div class="flex items-center gap-3 ${s.archived ? 'opacity-70' : ''}">
+        <div ${svcSelMode ? `onclick="svcToggle(${i})"` : ''} class="p-3 rounded-xl border ${svcSelMode && svcSel.has(i) ? 'border-brand-green ring-1 ring-brand-green' : 'border-slate-200'} ${svcSelMode ? 'cursor-pointer' : ''} ${s.archived ? 'bg-slate-100' : 'bg-slate-50'} space-y-2.5">
+          <div class="flex items-center gap-3 ${s.archived ? 'opacity-70' : ''}">${svcSelMode ? `<span class="w-5 h-5 shrink-0 rounded-md border-2 flex items-center justify-center text-[11px] font-black ${svcSel.has(i) ? 'bg-brand-green border-brand-green text-white' : 'bg-white border-slate-300 text-transparent'}">✓</span>` : ''}
           ${s.photo ? `<img src="${s.photo}" class="w-11 h-11 rounded-lg object-cover shrink-0 ${s.archived ? 'grayscale' : ''}" alt="">` : ''}
           <div class="flex-1 min-w-0">
             <p class="text-xs font-extrabold text-slate-900 truncate">${esc(s.name) || '<span class="text-slate-400">Untitled</span>'}${s.archived ? ' <span class="ml-1 px-1.5 py-0.5 rounded bg-slate-300 text-slate-700 text-[9px] font-black align-middle">ARCHIVED</span>' : ''}</p>
@@ -4040,13 +4102,82 @@
             ${s.desc ? `<p class="text-[11px] text-slate-500 truncate">${esc(s.desc)}</p>` : ''}
           </div>
           </div>
-          <div class="grid grid-cols-3 gap-1.5">
+          <div class="${svcSelMode ? 'hidden' : 'grid'} grid-cols-3 gap-1.5">
             <button type="button" onclick="svcEdit(${i})" class="py-2 rounded-lg bg-slate-900 text-white text-[11px] font-bold">✏️ Edit</button>
             <button type="button" onclick="svcArchive(${i})" class="py-2 rounded-lg bg-white border border-slate-300 text-slate-700 text-[11px] font-bold">${s.archived ? 'Restore' : 'Archive'}</button>
             <button type="button" aria-label="Delete service" onclick="svcDelAsk(${i})" class="py-2 rounded-lg text-[11px] font-bold ${svcDelPending === i ? 'bg-red-600 text-white border border-red-600' : 'bg-white border border-red-200 text-red-600'}">${svcDelPending === i ? 'Tap to confirm' : '🗑 Delete'}</button>
           </div>
-        </div>`).join('') || '<p class="text-xs text-slate-500">No products or services yet.</p>';
+        </div>`).join('') || svcEmptyHTML();
     }
+
+    // ---- Services: minimal filter + select mode with bulk Archive / Restore / Delete ----
+    let svcFilter = 'all', svcSelMode = false, svcSel = new Set(), svcBulkDelArmed = false, svcBulkDelTimer = 0;
+    function svcSetFilter(f) { svcFilter = f; svcSel.clear(); svcRender(); }
+    function svcEmptyHTML() {
+      const t = !biz.services.length ? 'No products or services yet.' : svcFilter === 'archived' ? 'No archived services.' : svcFilter === 'active' ? 'No active services.' : 'No products or services yet.';
+      return `<p class="text-xs text-slate-500 text-center py-4">${t}</p>`;
+    }
+    const svcVisible = () => biz.services.map((x, i) => ({ x, i })).filter(o => !o.x._edit && (svcFilter === 'all' || (svcFilter === 'archived') === !!o.x.archived)).map(o => o.i);
+    function svcSelToggle() { svcSelMode = !svcSelMode; svcSel.clear(); svcBulkDelArmed = false; svcRender(); }
+    function svcToggle(i) { svcSel.has(i) ? svcSel.delete(i) : svcSel.add(i); svcBulkDelArmed = false; svcRender(); }
+    function svcSelAll() { const v = svcVisible(); v.every(i => svcSel.has(i)) ? svcSel.clear() : v.forEach(i => svcSel.add(i)); svcBulkDelArmed = false; svcRender(); }
+    function svcBar() {
+      const el = $id('svc-toolbar'); if (!el) return;
+      const list = biz.services.filter(x => !x._edit), arch = list.filter(x => x.archived).length, act = list.length - arch;
+      if (!list.length) { svcFilter = 'all'; svcSelMode = false; }
+      if (svcFilter === 'archived' && !arch) svcFilter = 'all';
+      if (svcFilter === 'active' && !act) svcFilter = 'all';
+      const sb = $id('svc-select-btn'); if (sb) { sb.classList.toggle('hidden', !list.length); sb.textContent = svcSelMode ? 'Done' : 'Select'; sb.className = sb.className.replace(/ ?(bg-slate-900 text-white|text-slate-600)/g, '') + (svcSelMode ? ' bg-slate-900 text-white' : ' text-slate-600'); }
+      const f = (id, label, n) => `<button type="button" onclick="svcSetFilter('${id}')" class="${svcFilter === id ? 'font-extrabold text-slate-900 underline underline-offset-4' : 'font-semibold text-slate-400'}"><span>${label}</span> <span>${n}</span></button>`;
+      el.innerHTML = arch ? `<div class="flex items-center gap-3 text-[11px]">${f('all', 'All', list.length)}${f('active', 'Active', act)}${f('archived', 'Archived', arch)}</div>` : '';
+      // floating bulk bar: only exists while selecting
+      const bar = $id('svc-bulkbar'); if (!bar) return;
+      if (!svcSelMode) { bar.innerHTML = ''; return; }
+      const sel = [...svcSel].map(i => biz.services[i]).filter(Boolean), nA = sel.filter(x => !x.archived).length, nR = sel.filter(x => x.archived).length, all = svcVisible().length && svcVisible().every(i => svcSel.has(i));
+      const b = (fn, label, cls = '') => `<button type="button" onclick="${fn}" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold ${cls || 'bg-white/10 text-white'}">${label}</button>`;
+      bar.innerHTML = `<div class="flex items-center gap-1.5 bg-slate-900 text-white rounded-2xl pl-3 pr-1.5 py-1.5 shadow-xl">
+        <span class="text-[11px] font-bold shrink-0">${sel.length} selected</span>
+        <button type="button" onclick="svcSelAll()" class="text-[11px] font-semibold underline text-slate-300 shrink-0">${all ? 'None' : 'Select all'}</button>
+        <span class="flex-1"></span>
+        ${sel.length ? `${nA ? b('svcBulk(\'archive\')', 'Archive') : ''}${nR ? b('svcBulk(\'restore\')', 'Restore') : ''}${b('svcBulk(\'delete\')', svcBulkDelArmed ? 'Confirm delete' : 'Delete', svcBulkDelArmed ? 'bg-red-600 text-white' : 'bg-white/10 text-red-300')}` : ''}
+      </div>`;
+    }
+    function svcBulk(kind) {
+      const idx = [...svcSel].filter(i => biz.services[i]); if (!idx.length) return;
+      if (kind === 'delete') {
+        if (!svcBulkDelArmed) { svcBulkDelArmed = true; clearTimeout(svcBulkDelTimer); svcBulkDelTimer = setTimeout(() => { svcBulkDelArmed = false; svcBar(); }, 3000); return svcBar(); }
+        clearTimeout(svcBulkDelTimer); svcBulkDelArmed = false;
+        const n = idx.length; idx.sort((a, b) => b - a).forEach(i => biz.services.splice(i, 1));
+        svcSel.clear(); svcSelMode = false; svcRender(); markDirty(); return showToast(`🗑 ${n} service${n === 1 ? '' : 's'} deleted`);
+      }
+      let n = 0, left = 0; const cap = PLANS[currentPlan()].svcCap;
+      if (kind === 'archive') idx.forEach(i => { const x = biz.services[i]; if (!x.archived) { x.archived = true; n++; } });
+      else { let room = Math.max(0, cap - svcActive()); idx.forEach(i => { const x = biz.services[i]; if (x.archived) { if (room > 0) { delete x.archived; room--; n++; } else left++; } }); }
+      svcSel.clear(); svcSelMode = false; svcRender(); markDirty();
+      if (kind === 'archive') return showToast(`🗄️ ${n} service${n === 1 ? '' : 's'} archived: hidden from clients until you restore ${n === 1 ? 'it' : 'them'}`);
+      if (!n) return showToast('Active-service limit reached. Archive another service to restore this one');
+      showToast(left ? `✅ ${n} restored. ${left} stay archived: your ${PLANS[currentPlan()].name} plan allows ${cap} active services` : `✅ ${n} service${n === 1 ? '' : 's'} restored: visible to clients again`);
+    }
+    // ---- Service limit: explain why Add is blocked, then let them archive or upgrade ----
+    function svcLimitOpen() {
+      const cur = currentPlan(), pl = PLANS[cur], cap = pl.svcCap, nx = PLANS[PLAN_ORDER[planRank(cur) + 1]];
+      const arch = biz.services.filter(x => x.archived).length;
+      let el = $id('svc-limit-sheet');
+      if (!el) { el = document.createElement('div'); el.id = 'svc-limit-sheet'; el.className = 'absolute inset-0 z-[60] bg-slate-900/60 flex flex-col justify-end'; $id('app-frame').appendChild(el); el.addEventListener('click', e => { if (e.target === el) svcLimitClose(); }); }
+      el.innerHTML = `<div class="bg-white rounded-t-3xl p-4 space-y-3">
+        <div class="text-center space-y-1"><div class="w-12 h-12 mx-auto rounded-full bg-amber-100 text-2xl flex items-center justify-center">🔒</div>
+        <p class="text-sm font-extrabold text-slate-900">Service limit reached</p>
+        <p class="text-[11px] text-slate-600">The ${pl.name} plan allows ${cap} active services and you already have ${svcActive()}.</p></div>
+        <div class="h-2 rounded-full bg-slate-100 overflow-hidden"><div class="h-full bg-amber-500" style="width:100%"></div></div>
+        <p class="text-[11px] text-slate-500 text-center">${svcActive()} / ${cap} active${arch ? ` • ${arch} archived (archived services don’t count)` : ''}</p>
+        <button onclick="svcLimitManage()" class="w-full py-3 rounded-xl border border-slate-300 text-slate-800 text-sm font-extrabold">Archive a service to free a slot</button>
+        ${nx ? `<button onclick="svcLimitUpgrade()" class="w-full py-3 rounded-xl bg-brand-green text-white text-sm font-extrabold">Upgrade to ${nx.name}: ${nx.svcCap === Infinity ? 'unlimited services' : 'up to ' + nx.svcCap + ' services'}</button>` : ''}
+        <button onclick="svcLimitClose()" class="w-full py-2 text-xs font-bold text-slate-500">Not now</button></div>`;
+      el.classList.remove('hidden');
+    }
+    function svcLimitClose() { const el = $id('svc-limit-sheet'); if (el) el.classList.add('hidden'); }
+    function svcLimitManage() { svcLimitClose(); svcFilter = 'active'; svcRender(); const l = $id('svc-toolbar'); if (l) l.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+    function svcLimitUpgrade() { svcLimitClose(); openPlans(); }
     const svcEdit = i => { biz.services[i]._edit = true; svcRender(); };
     function svcDone(i) { const x = biz.services[i]; if (!(x.name || '').trim()) return showToast('⚠️ Give the service a name first'); delete x._edit; svcRender(); }
     function svcArchive(i) {
@@ -4057,9 +4188,9 @@
       showToast(x.archived ? '🗄️ Archived: hidden from clients until you restore it' : '✅ Restored: visible to clients again');
     }
     const svcSet = (i, k, v) => { biz.services[i][k] = v; if (k === 'price') { const el = $id('promo-prev-' + i); if (el) el.innerHTML = promoPrevText(biz.services[i]); } markDirty(); };
-    const svcAdd = atTop => { const cap = PLANS[currentPlan()].svcCap; if (svcActive() >= cap) { showToast(`🔒 ${PLANS[currentPlan()].name} plan allows ${cap} active services. Archive one or upgrade`); return openPlans(); } const ns = { name: '', price: 0, cur: 'XOF', _edit: true }; atTop ? biz.services.unshift(ns) : biz.services.push(ns); svcRender(); markDirty(); const el = $id('svc-card-' + biz.services.indexOf(ns)); if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); const f = el.querySelector('input'); if (f) f.focus({ preventScroll: true }); } };
+    const svcAdd = atTop => { const cap = PLANS[currentPlan()].svcCap; if (svcActive() >= cap) return svcLimitOpen(); svcSel.clear(); svcSelMode = false; const ns = { name: '', price: 0, cur: 'XOF', _edit: true }; atTop ? biz.services.unshift(ns) : biz.services.push(ns); svcRender(); markDirty(); const el = $id('svc-card-' + biz.services.indexOf(ns)); if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); const f = el.querySelector('input'); if (f) f.focus({ preventScroll: true }); } };
     let svcDelPending = -1, svcDelTimer = 0;
-    const svcDel = i => { svcDelPending = -1; biz.services.splice(i, 1); svcRender(); markDirty(); showToast('🗑 Service deleted'); };
+    const svcDel = i => { svcSel.clear(); svcDelPending = -1; biz.services.splice(i, 1); svcRender(); markDirty(); showToast('🗑 Service deleted'); };
     function svcDelAsk(i) { // two taps to delete: the first arms the button, the second confirms
       if (svcDelPending === i) { clearTimeout(svcDelTimer); return svcDel(i); }
       svcDelPending = i; svcRender(); clearTimeout(svcDelTimer); svcDelTimer = setTimeout(() => { svcDelPending = -1; svcRender(); }, 3000);
@@ -4131,13 +4262,14 @@
       const gal = (p.portfolio || []).slice(0, PLANS[planOf(p)].portCap);
       const so = p.socials || {}, link = (v, base) => /^https?:/.test(v) ? v : base + v.replace(/^@/, '');
       const chips = [
-        ['💬 ' + msgChannel(p).label, msgChannel(p).href], so.ig && ['📸 Instagram', link(so.ig, 'https://instagram.com/')],
+        so.ig && ['📸 Instagram', link(so.ig, 'https://instagram.com/')],
         so.tt && ['🎵 TikTok', link(so.tt, 'https://tiktok.com/@')], so.fb && ['👍 Facebook', link(so.fb, 'https://facebook.com/')], so.web && ['🌐 Website', link(so.web, 'https://')]
-      ].filter(Boolean).map(([l, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener" ${l.startsWith('💬') ? `onclick="return !requireAccount('Create an account to message providers. You can still call them.')"` : ''} class="px-3 py-1.5 rounded-full bg-slate-100 text-[11px] font-bold text-slate-700">${l}</a>`).join('');
+      ].filter(Boolean).map(([l, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-full bg-slate-100 text-[11px] font-bold text-slate-700">${l}</a>`).join('');
       $id('detail-extra').innerHTML = `
         <div><div class="flex items-center justify-between mb-2"><h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Opening Hours</h3><span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${open ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-600'}">${open ? 'Open' : 'Closed'}</span></div>
         <div class="rounded-xl border border-slate-200 divide-y divide-slate-100">${DAYS.map((d, i) => `<div class="flex justify-between px-3 py-1.5 text-[11px] ${i === t ? 'bg-emerald-50 font-bold' : ''}"><span>${d}</span><span>${h[i].open ? h[i].from + ' – ' + h[i].to + (isOvernight(h[i]) ? ' (+1 day)' : '') : 'Closed'}</span></div>`).join('')}</div></div>
-        ${chips ? `<div class="flex flex-wrap gap-2">${chips}</div>` : ''}`;
+`;
+      $id('detail-socials').innerHTML = chips;
       const showPort = planRank(planOf(p)) >= 1 && gal.length > 0; detailShowPort = showPort;
       $id('dtab-portfolio').classList.toggle('hidden', !showPort); $id('dtabs').className = 'grid gap-0.5 bg-slate-100 p-0.5 rounded-xl ' + (showPort ? 'grid-cols-3' : 'grid-cols-2');
       $id('dpane-portfolio').innerHTML = showPort ? `<h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Gallery</h3><div class="grid grid-cols-2 gap-2">${gal.map(x => `<div class="relative aspect-square rounded-xl bg-slate-100 bg-cover bg-center" style="background-image:url('${x.src}')">${x.tag && planOf(p) === 'pro' ? `<span class="absolute bottom-1.5 left-1.5 px-1.5 py-0.5 rounded bg-slate-900/80 text-white text-[10px] font-bold">${x.tag}</span>` : ''}</div>`).join('')}</div>` : '';
@@ -4252,7 +4384,7 @@
       const coinEnd = (cur === 'pro' && wallet.pro > 0) ? Date.now() + wallet.pro * DAY_MS : 0;
       const at = Math.max(subEnd, coinEnd); return { at, days: Math.max(0, Math.ceil((at - Date.now()) / DAY_MS)) };
     }
-    function planExpiryText() { const e = planExpiry(); return e ? `Expires ${fmtDate(e.at)} • ${e.days} day${e.days === 1 ? '' : 's'} left` : 'Free plan • never expires'; }
+    function planExpiryText() { const e = planExpiry(); if (e && appState.planCancelled && appState.plan === currentPlan()) return `Cancelled • ends ${fmtDate(e.at)} • ${e.days} day${e.days === 1 ? '' : 's'} left`; return e ? `Expires ${fmtDate(e.at)} • ${e.days} day${e.days === 1 ? '' : 's'} left` : 'Free plan • never expires'; }
     function openNow(p) { // what clients see: my provider follows the Overview switch / auto schedule, others follow their hours
       if (p.id === me().id) return !me().paused && (appState.autoSchedule ? scheduleOpen() : appState.providerAvailable);
       return hoursOpenNow(hoursOf(p));
@@ -4289,7 +4421,9 @@
           <p class="text-2xl font-black">${cp.badge} ${cp.name}</p>
           <p class="text-xs text-emerald-100">${fcfa(cp.price)} / month${wallet.pro > 0 ? ` • includes ${wallet.pro} days of coin-redeemed Pro` : ''}</p>
           <p class="text-xs font-bold text-white">📅 ${planExpiryText()}</p>
-          ${cur !== 'free' && appState.plan === cur ? `<button onclick="setPlan('free')" class="mt-2 text-[11px] underline text-emerald-200">Cancel subscription</button>` : ''}
+          ${cur !== 'free' && appState.plan === cur ? (appState.planCancelled
+            ? `<button onclick="resumePlan()" class="mt-3 w-full py-2.5 rounded-xl bg-white text-emerald-900 text-xs font-extrabold">Resume subscription</button>`
+            : `<button onclick="openCancel()" class="mt-3 w-full py-2.5 rounded-xl border border-white/30 bg-white/10 text-white text-xs font-bold hover:bg-white/20">Cancel subscription</button>`) : ''}
         </div>
         <button onclick="plansToWallet()" class="w-full p-3 rounded-2xl bg-amber-50 border border-amber-300 flex items-center gap-3 text-left">
           <span class="text-2xl">🪙</span>
@@ -4306,11 +4440,44 @@
         </div>`;
       lucide.createIcons();
     }
+
+    // ---- Cancel subscription (reasons, then keeps access until the paid period ends) ----
+    appState.planCancelled = false;
+    const CANCEL_REASONS = ['Too expensive', 'Not enough clients or bookings', 'Missing features I need', 'Taking a break from my business', 'Switching to another platform', 'Technical problems', 'Other'];
+    const cx = { reason: '', note: '', step: 'form' };
+    function openCancel() { Object.assign(cx, { reason: '', note: '', step: 'form' }); renderCancel(); $id('cancel-sheet').classList.remove('hidden'); }
+    function closeCancel() { $id('cancel-sheet').classList.add('hidden'); }
+    function cancelPick(i) { cx.reason = CANCEL_REASONS[i]; renderCancel(); }
+    function renderCancel() {
+      const cp = PLANS[currentPlan()], e = planExpiry(), el = $id('cancel-sheet'), end = e ? fmtDate(e.at) : '';
+      const body = cx.step === 'done' ? `
+        <div class="py-6 text-center space-y-2"><div class="w-14 h-14 mx-auto rounded-full bg-slate-100 text-3xl flex items-center justify-center">👋</div>
+        <p class="text-sm font-extrabold text-slate-900">Subscription cancelled</p>
+        <p class="text-[11px] text-slate-600 px-2">You keep your ${cp.name} plan until ${end}. You won’t be charged again.</p></div>
+        <button onclick="closeCancel()" class="w-full py-3 rounded-xl bg-slate-900 text-white text-sm font-extrabold">Done</button>` : `
+        <div><p class="text-sm font-extrabold text-slate-900">Cancel your ${cp.name} plan?</p>
+        <p class="text-[11px] text-slate-500 mt-0.5">Tell us why you’re leaving. It helps us improve.</p></div>
+        <div class="space-y-1.5">${CANCEL_REASONS.map((r, i) => `<button type="button" onclick="cancelPick(${i})" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl border text-left text-xs font-semibold ${cx.reason === r ? 'border-brand-green bg-emerald-50 text-slate-900' : 'border-slate-200 text-slate-700'}"><span class="w-4 h-4 shrink-0 rounded-full border-2 ${cx.reason === r ? 'border-brand-green bg-brand-green' : 'border-slate-300'}"></span><span>${r}</span></button>`).join('')}</div>
+        ${cx.reason === 'Other' ? `<textarea id="cancel-note" rows="2" maxlength="200" placeholder="Tell us more (optional)" class="inp resize-none" oninput="cx.note=this.value">${esc(cx.note)}</textarea>` : ''}
+        <p class="text-[11px] text-slate-500">You’ll keep your ${cp.name} plan until ${end}. After that your account switches to Free.</p>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="closeCancel()" class="py-3 rounded-xl bg-brand-green text-white text-sm font-extrabold">Keep my plan</button>
+          <button onclick="confirmCancel()" class="py-3 rounded-xl border border-red-200 text-red-600 text-sm font-extrabold">Confirm cancellation</button>
+        </div>`;
+      el.innerHTML = `<div class="bg-white rounded-t-3xl p-4 space-y-3 max-h-[85%] overflow-y-auto no-scrollbar">${body}</div>`;
+    }
+    function confirmCancel() {
+      if (!cx.reason) return showToast('⚠️ Please choose a reason');
+      appState.planCancelled = true; cx.step = 'done';
+      provNotifs.unshift({ id: 'pn-cancel-' + Date.now(), icon: '⭐', title: 'Subscription cancelled', body: `Your ${PLANS[currentPlan()].name} plan stays active until ${fmtDate(planExpiry().at)}.`, time: 'Just now', read: false }); updateProvBadge();
+      renderCancel(); renderPlans(); renderAccount(); lucide.createIcons();
+    }
+    function resumePlan() { appState.planCancelled = false; showToast('✅ Subscription resumed'); renderPlans(); renderAccount(); lucide.createIcons(); }
     function plansToWallet() { closePlans(); openWallet(); }
     function openPlans() { renderPlans(); $id('prov-plans').classList.remove('hidden'); lucide.createIcons(); }
     function closePlans() { $id('prov-plans').classList.add('hidden'); }
     function setPlan(id) {
-      const was = currentPlan(); appState.plan = id; appState.planEnd = id === 'free' ? 0 : Date.now() + 30 * DAY_MS; const now = currentPlan();
+      const was = currentPlan(); appState.planCancelled = false; appState.plan = id; appState.planEnd = id === 'free' ? 0 : Date.now() + 30 * DAY_MS; const now = currentPlan();
       if (planRank(now) < planRank(was) && svcActive() > PLANS[now].svcCap) showToast(`ℹ️ Only the first ${PLANS[now].svcCap} services stay visible on ${PLANS[now].name}`);
       else showToast(`${PLANS[id].badge} ${PLANS[id].name} plan active (demo)`);
       provNotifs.unshift({ id: 'pn-plan-' + Date.now(), icon: '⭐', title: 'Plan updated', body: `You are now on the ${PLANS[id].name} plan.`, time: 'Just now', read: false }); updateProvBadge();
@@ -4489,7 +4656,7 @@
     }
 
     // ---- Coin wallet ----
-    const WALLET_CAP = 100, ADS_PER_DAY = 3, AD_COOLDOWN_MS = 375000, RESET_MS = 11 * 3600000;
+    const WALLET_CAP = 100, ADS_PER_DAY = 3, AD_COOLDOWN_MS = 10 * 60000, RESET_MS = 11 * 3600000;
     const wallet = { coins: 80, pro: 0, adsLeft: ADS_PER_DAY, cdEnd: 0, resetAt: 0, history: [{ t: 'Welcome bonus', c: '+80' }] };
     const REWARDS = [{ id: 'r1', label: '2 Weeks Pro', days: 14, cost: 30, stacks: [2] }, { id: 'r2', label: '1 Month Pro', days: 30, cost: 60, stacks: [4, 3] }, { id: 'r3', label: '45 Days Pro', days: 45, cost: 85, stacks: [6, 5, 4] }];
     function coinSVG(stacks) {
@@ -4573,6 +4740,8 @@
       renderCoinPill();
     });
 
+    document.getElementById('app-frame').addEventListener('scroll', e => { const f = e.currentTarget; if (f.scrollTop || f.scrollLeft) { f.scrollTop = 0; f.scrollLeft = 0; } });
+
     // Initialize App on Load
     window.addEventListener('DOMContentLoaded', () => {
       initDepartmentDropdowns();
@@ -4583,5 +4752,85 @@
     });
       applyFrench();
   </script>
+<style>
+  .clr-wrap{position:relative;display:block;flex:1 1 auto;min-width:0;width:100%}
+  .clr-pad{padding-right:2.25rem !important}
+  .clr-btn{position:absolute;right:.55rem;width:20px;height:20px;border-radius:9999px;border:0;padding:0;
+    background:#cbd5e1;color:#fff;display:none;align-items:center;justify-content:center;cursor:pointer;z-index:5;
+    -webkit-tap-highlight-color:transparent}
+  .clr-btn:hover{background:#94a3b8}
+  .clr-btn.on{display:flex}
+  .clr-btn svg{width:11px;height:11px;pointer-events:none}
+  input[type=search]::-webkit-search-cancel-button{display:none}
+</style>
+<script>
+/* Auto "clear (×)" button on text fields: searches, phone, email, address, etc.
+   Skips: names, passwords, read-only/hidden, one-time codes, card CVC.
+   Opt out with data-no-clear, force on with data-clear. */
+(function () {
+  var TYPES = ['text', 'search', 'email', 'tel', 'url', ''];
+  var X = '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 2l8 8M10 2l-8 8"/></svg>';
+
+  function eligible(el) {
+    if (el.dataset.noClear !== undefined || el.dataset.clrDone) return false;
+    if (el.dataset.clear !== undefined) return true;
+    if (el.readOnly || el.type === 'hidden') return false;
+    if (el.tagName === 'INPUT' && TYPES.indexOf((el.getAttribute('type') || '').toLowerCase()) < 0) return false;
+    var ac = (el.getAttribute('autocomplete') || '').toLowerCase();
+    if (/(^|\s)(name|given-name|family-name|cc-name|one-time-code|cc-csc|current-password|new-password)/.test(ac)) return false;
+    var tag = ((el.id || '') + ' ' + (el.getAttribute('placeholder') || '') + ' ' + (el.getAttribute('aria-label') || '')).toLowerCase();
+    if (/(^|[^a-z])(name|nom|prénom)([^a-z]|$)/.test(tag) && !/search|username/.test(tag)) return false;
+    if (/fp-code|cvc/.test(tag)) return false;
+    return true;
+  }
+
+  function enhance(el) {
+    if (!eligible(el) || !el.parentNode) return;
+    el.dataset.clrDone = '1';
+    var had = document.activeElement === el, s = had ? [el.selectionStart, el.selectionEnd] : null;
+    var wrap = document.createElement('span');
+    wrap.className = 'clr-wrap';
+    el.parentNode.insertBefore(wrap, el);
+    wrap.appendChild(el);
+    var btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'clr-btn'; btn.tabIndex = -1;
+    btn.setAttribute('aria-label', 'Clear'); btn.innerHTML = X;
+    wrap.appendChild(btn);
+    el.classList.add('clr-pad');
+
+    function update() {
+      var show = !!el.value && !el.disabled && (document.activeElement === el || wrap.matches(':hover'));
+      btn.classList.toggle('on', show);
+      var top = el.offsetTop + (el.tagName === 'TEXTAREA' ? 18 : el.offsetHeight / 2);
+      btn.style.top = top + 'px';
+      btn.style.transform = el.tagName === 'TEXTAREA' ? 'translateY(-50%)' : 'translateY(-50%)';
+    }
+    btn.addEventListener('mousedown', function (e) { e.preventDefault(); });
+    btn.addEventListener('touchstart', function (e) { e.preventDefault(); btn.click(); }, { passive: false });
+    btn.addEventListener('click', function (e) {
+      e.preventDefault(); e.stopPropagation();
+      el.value = '';
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+      el.focus();
+      update();
+    });
+    ['input', 'focus', 'blur', 'change'].forEach(function (ev) { el.addEventListener(ev, function () { setTimeout(update, 0); }); });
+    wrap.addEventListener('mouseenter', update);
+    wrap.addEventListener('mouseleave', update);
+    if (had) { el.focus(); try { el.setSelectionRange(s[0], s[1]); } catch (_) {} }
+    update();
+  }
+
+  function scan(root) {
+    (root.querySelectorAll ? root : document).querySelectorAll('input, textarea').forEach(enhance);
+  }
+  var pending = false;
+  new MutationObserver(function () {
+    if (pending) return; pending = true;
+    requestAnimationFrame(function () { pending = false; scan(document); });
+  }).observe(document.body, { childList: true, subtree: true });
+  scan(document);
+})();
+</script>
 </body>
 </html>
