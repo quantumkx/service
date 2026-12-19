@@ -328,6 +328,7 @@
             Log In
           </button>
           <div class="flex items-center gap-3 pt-1"><span class="flex-1 h-px bg-slate-200"></span><span class="text-[11px] font-semibold text-slate-400">or</span><span class="flex-1 h-px bg-slate-200"></span></div>
+          <button type="button" onclick="continueWithGoogle()" class="w-full py-3 rounded-xl border border-slate-300 bg-white text-slate-800 font-bold text-sm hover:bg-slate-50 transition flex items-center justify-center gap-2.5"><svg class="w-4 h-4" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.7a14.5 14.5 0 0 1 0-9.4l-7.9-6.1a24 24 0 0 0 0 21.6l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg><span>Continue with Google</span></button>
           <button type="button" onclick="continueAsGuest()" class="w-full py-3 rounded-xl border border-slate-300 text-slate-800 font-bold text-sm hover:bg-slate-50 transition">Continue as guest</button>
           <p class="text-[11px] text-slate-500 text-center -mt-1">Browse profiles, call, get directions and request services from paid providers without an account. Messaging, booking, favorites, reviews and saved addresses need one.</p>
         </form>
@@ -378,6 +379,8 @@
           <button type="submit" class="w-full py-3.5 rounded-xl bg-brand-green hover:bg-brand-darkGreen text-white font-bold text-sm shadow-lg shadow-emerald-600/20 transition" data-i18n="create_account_btn">
             Create Client Account
           </button>
+          <div class="flex items-center gap-3 pt-1"><span class="flex-1 h-px bg-slate-200"></span><span class="text-[11px] font-semibold text-slate-400">or</span><span class="flex-1 h-px bg-slate-200"></span></div>
+          <button type="button" onclick="continueWithGoogle()" class="w-full py-3 rounded-xl border border-slate-300 bg-white text-slate-800 font-bold text-sm hover:bg-slate-50 transition flex items-center justify-center gap-2.5"><svg class="w-4 h-4" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.7a14.5 14.5 0 0 1 0-9.4l-7.9-6.1a24 24 0 0 0 0 21.6l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg><span>Continue with Google</span></button>
         </form>
 
         <!-- PROVIDER LOGIN FORM -->
@@ -685,6 +688,7 @@
               <div><p id="ov-status-title" class="text-base font-extrabold text-slate-900">Open Now</p><p id="ov-status-sub" class="text-[11px] text-slate-500">Clients can see and contact you</p></div>
               <button id="ov-toggle" role="switch" aria-checked="true" onclick="toggleProviderAvailability()" class="relative w-12 h-7 rounded-full bg-brand-green transition shrink-0"><span id="ov-knob" class="absolute top-1 left-6 w-5 h-5 rounded-full bg-white shadow transition-all"></span></button>
             </div>
+            <p id="ov-auto-hint" class="hidden text-[11px] leading-snug font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-2">Auto mode is on, so the Open/Closed switch is locked. To open or close manually, turn off “Auto open/close by my hours” below.</p>
             <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
               <span class="text-[11px] font-bold text-slate-700">🕒 Hours</span>
               <span id="ov-hours" class="text-[11px] font-semibold text-slate-600"></span>
@@ -739,7 +743,7 @@
           <div class="grid grid-cols-3 gap-0.5 bg-slate-100 p-0.5 rounded-xl">
             <button id="bsub-info" onclick="bizSub('info')" class="py-2 rounded-lg text-xs font-bold">Business Info</button>
             <button id="bsub-services" onclick="bizSub('services')" class="py-2 rounded-lg text-xs font-bold">Services & Prices</button>
-            <button id="bsub-portfolio" onclick="bizSub('portfolio')" class="py-2 rounded-lg text-xs font-bold">Portfolio</button>
+            <button id="bsub-portfolio" onclick="bizSub('portfolio')" class="py-2 rounded-lg text-xs font-bold">Gallery</button>
           </div>
 
           <div id="biz-sub-info" class="space-y-3">
@@ -1197,7 +1201,7 @@
 
           <div id="dtabs" class="grid grid-cols-2 gap-0.5 bg-slate-100 p-0.5 rounded-xl">
             <button id="dtab-services" onclick="detailTab('services')" class="py-2 rounded-lg text-xs font-bold">Services</button>
-            <button id="dtab-portfolio" onclick="detailTab('portfolio')" class="hidden py-2 rounded-lg text-xs font-bold">Portfolio</button>
+            <button id="dtab-portfolio" onclick="detailTab('portfolio')" class="hidden py-2 rounded-lg text-xs font-bold">Gallery</button>
             <button id="dtab-reviews" onclick="detailTab('reviews')" class="py-2 rounded-lg text-xs font-bold">Reviews</button>
           </div>
 
@@ -1933,11 +1937,11 @@
     function startSearch(q) {
       q = (q || '').trim();
       appState.selectedCategory = 'All';
-      continueAsGuest();
+      quickSwitchDemo('client', true); // search results open in guest mode
       const inp = $id('client-search-input'); inp.value = q; renderClientProviders();
     }
-    function continueAsGuest() {
-      quickSwitchDemo('client', true);
+    function continueAsGuest() { // back to the home search bar, guest mode (no account features)
+      showView('view-home');
       showToast('👋 Browsing as guest: sign in anytime to book and save');
     }
 
@@ -2078,6 +2082,10 @@
         showToast(r.type === 'email' ? '📍 Logged in with your email! Sorting pros around your GPS...' : '📍 Logged in! Sorting pros around your GPS...');
       }
       quickSwitchDemo('client');
+    }
+
+    function continueWithGoogle() { // demo (clients only): a real build would open Google's OAuth sign-in here
+      showToast('📍 Signed in with Google! Sorting pros around your GPS...'); quickSwitchDemo('client');
     }
 
     function handleProviderAuthSubmit(e, mode) {
@@ -2675,11 +2683,13 @@
     }
 
     // ---- Provider profile: services (expandable) + reviews ----
-    let detailSvcAll = false, rvAll = false, rvPick = 0;
+    let detailSvcAll = false, rvAll = false, rvPick = 0, detailShowPort = false; // detailShowPort: this provider's Gallery tab is allowed (Plus/Pro with photos)
     function detailTab(t) {
       ['services', 'portfolio', 'reviews'].forEach(k => {
         document.getElementById('dpane-' + k).classList.toggle('hidden', k !== t);
-        document.getElementById('dtab-' + k).className = 'py-2 rounded-lg text-xs font-bold ' + (k === t ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500');
+        const tb = document.getElementById('dtab-' + k);
+        tb.className = 'py-2 rounded-lg text-xs font-bold ' + (k === t ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500');
+        if (k === 'portfolio' && !detailShowPort) tb.classList.add('hidden'); // className reset above would otherwise un-hide it
       });
     }
     function renderDetailServices() {
@@ -3237,7 +3247,6 @@
  "Notifications": "Notifications",
  "Parents' House": "Maison des parents",
  "Pause / hide my listing": "Mettre en pause / masquer mon annonce",
- "Portfolio": "Portfolio",
  "Primary call number": "Numéro d’appel principal",
  "Primary service category": "Catégorie de service principale",
  "Pro expiration reminders": "Rappels d’expiration du plan Pro",
@@ -3286,7 +3295,7 @@
  "CURRENT": "ACTUEL",
  "Cancel subscription": "Résilier l’abonnement",
  "Check your phone": "Vérifiez votre téléphone",
- "Clients trust what they can see. A portfolio lets you show real photos of past work, your shop setup or finished jobs, so they can judge your quality before they book.": "Les clients font confiance à ce qu’ils voient. Un portfolio vous permet de montrer de vraies photos de vos travaux, de votre atelier ou de vos réalisations, pour qu’ils jugent votre qualité avant de réserver.",
+ "Clients trust what they can see. A gallery lets you show real photos of past work, your shop setup or finished jobs, so they can judge your quality before they book.": "Les clients font confiance à ce qu’ils voient. Une galerie vous permet de montrer de vraies photos de vos travaux, de votre atelier ou de vos réalisations, pour qu’ils jugent votre qualité avant de réserver.",
  "Compare all plans": "Comparer tous les plans",
  "Delete": "Supprimer",
  "Demo: no real charge is made.": "Démo : aucun débit réel.",
@@ -3314,8 +3323,8 @@
  "Payment received": "Paiement reçu",
  "Percent off (%)": "Réduction (%)",
  "Plus (500 FCFA/month):": "Plus (500 FCFA/mois) :",
- "Portfolio gallery": "Galerie du portfolio",
- "Portfolio is locked on the Free plan": "Le portfolio est verrouillé sur le plan Gratuit",
+ "Gallery": "Galerie",
+ "Gallery is locked on the Free plan": "La galerie est verrouillée sur le plan Gratuit",
  "Prefer to pay instead?": "Vous préférez payer ?",
  "Pro (1,500 FCFA/month):": "Pro (1 500 FCFA/mois) :",
  "Pro adds 20+ photos with Showcase and Before / After tags.": "Pro ajoute 20+ photos avec étiquettes Vitrine et Avant / Après.",
@@ -3331,12 +3340,12 @@
  "Try sliding the distance filter up to 10 km or switching category to \"All\".": "Essayez d’augmenter la distance jusqu’à 10 km ou de choisir la catégorie « Tous ».",
  "Untitled": "Sans titre",
  "Upgrade to Pro for 20+ photos and tags": "Passez à Pro pour 20+ photos et étiquettes",
- "Upgrade to unlock Portfolio": "Passez à un plan supérieur pour débloquer le portfolio",
+ "Upgrade to unlock Gallery": "Passez à un plan supérieur pour débloquer la galerie",
  "When a provider signs up with your code and saves their profile,": "Quand un prestataire s’inscrit avec votre code et enregistre son profil,",
  "Your balance": "Votre solde",
  "Your current plan": "Votre plan actuel",
  "Your single cover/profile photo stays free: change it in Business Info.": "Votre photo de couverture / profil unique reste gratuite : modifiez-la dans Infos entreprise.",
- "up to 10 portfolio photos, shown on your public page": "jusqu’à 10 photos de portfolio, visibles sur votre page publique",
+ "up to 10 gallery photos, shown on your public page": "jusqu’à 10 photos de galerie, visibles sur votre page publique",
  "was sent to": "a été envoyé à",
  "you get +15 coins": "vous gagnez +15 pièces",
  "they get +10 coins": "il gagne +10 pièces",
@@ -3435,8 +3444,8 @@
       [/^Today: (.+)$/, "Aujourd’hui : $1"],
       [/^Closed today \(open until (.+)\)$/, "Fermé aujourd’hui (ouvert jusqu’à $1)"],
       [/^(.+) \(\+1 day\)$/, "$1 (+1 jour)"],
-      [/^(\w+) plan • (.+)$/, "Plan $1 • $2"],
       [/^Free plan • never expires$/, "Plan Gratuit • n’expire jamais"],
+      [/^(\w+) plan • (.+)$/, (m, n, rest) => ['Plan ' + (n === 'Free' ? 'Gratuit' : n), trFR(rest) || rest.split(' • ').map(x => trFR(x) || x).join(' • ')].join(' • ')],
       [/^Expires (.+) • (\d+) days? left$/, "Expire le $1 • $2 jour(s) restant(s)"],
       [/^✅ Request sent to (.+)!$/, "✅ Demande envoyée à $1 !"],
       [/^✅ Job accepted for (.+)!$/, "✅ Mission acceptée pour $1 !"],
@@ -3499,8 +3508,8 @@
  "Optional ✓ Verified checkmark (separate from paid plans)": "Coche ✓ Vérifié facultative (indépendante des plans payants)",
  "Pin your workshop or set mobile service radius": "Placez votre atelier ou définissez votre rayon de service mobile",
  "Plan updated": "Plan mis à jour",
- "Portfolio gallery: up to 10 photos": "Galerie portfolio : jusqu’à 10 photos",
- "Portfolio up to 20+ photos with showcase / before-after tags": "Portfolio de 20+ photos avec étiquettes vitrine / avant-après",
+ "Gallery: up to 10 photos": "Galerie : jusqu’à 10 photos",
+ "Gallery up to 20+ photos with showcase / before-after tags": "Galerie de 20+ photos avec étiquettes vitrine / avant-après",
  "Priority search placement above lower tiers": "Placement prioritaire dans la recherche devant les plans inférieurs",
  "Promotion type": "Type de promotion",
  "Ready — watch now": "Prête : regarder maintenant",
@@ -3518,7 +3527,7 @@
  "Today, Yesterday + 7D analytics": "Statistiques d’aujourd’hui, d’hier + 7 jours",
  "Unlimited services/products with photos": "Services / produits illimités avec photos",
  "Up to 12 services/products with photos": "Jusqu’à 12 services / produits avec photos",
- "Up to 4 services/products with text descriptions": "Jusqu’à 4 services / produits avec descriptions",
+ "Up to 5 services/products with text descriptions": "Jusqu’à 5 services / produits avec descriptions",
  "Wallet full — redeem coins to earn more": "Portefeuille plein : échangez des pièces pour en gagner plus",
  "Welcome bonus": "Bonus de bienvenue",
  "You travel to clients, within your travel radius.": "Vous vous déplacez chez les clients, dans votre rayon de déplacement.",
@@ -3578,6 +3587,21 @@
       [/^⚠️ This spot is (.+) km from your current GPS — showing providers there$/, "⚠️ Ce lieu est à $1 km de votre GPS : affichage des prestataires de cette zone"],
       [/^⚠️ This spot is (.+) km from your current GPS$/, "⚠️ Ce lieu est à $1 km de votre GPS"],
       [/^Code sent to (.+)$/, "Code envoyé à $1"]);
+    FR_PAT.push([/^Your plan ends on (.+)$/, "Votre plan se termine le $1"]);
+    Object.assign(FR, {
+      '+1d': '+1j',
+      'never expires': 'n’expire jamais',
+      'redeem coins for Pro time in your wallet': 'échangez vos pièces contre du temps Pro dans le portefeuille',
+      'No WhatsApp set: clients will see an SMS button using your primary number.': 'Aucun WhatsApp défini : les clients verront un bouton SMS avec votre numéro principal.',
+      'Clients will see a WhatsApp button using this number.': 'Les clients verront un bouton WhatsApp avec ce numéro.',
+      '⭐ Ads are paused while you have a Plus or Pro plan. Your coins stay in your wallet, and watching ads will resume when your plan ends.': '⭐ Les publicités sont suspendues tant que vous avez un plan Plus ou Pro. Vos pièces restent dans votre portefeuille et le visionnage de publicités reprendra à la fin de votre plan.',
+      'Active-service limit reached. Archive another service to restore this one': 'Limite de services actifs atteinte. Archivez un autre service pour restaurer celui-ci',
+      '🔒 Gallery': '🔒 Galerie',
+      'Continue with Google': 'Continuer avec Google', 'or': 'ou', 'Sign in': 'Se connecter',
+      'Auto mode is on, so the Open/Closed switch is locked. To open or close manually, turn off “Auto open/close by my hours” below.': 'Le mode auto est activé : le bouton Ouvert/Fermé est verrouillé. Pour ouvrir ou fermer manuellement, désactivez « Ouverture/fermeture auto selon mes horaires » ci-dessous.',
+      '✅ Signed in with Google. Provider Dashboard ready': '✅ Connecté avec Google. Votre espace prestataire est prêt',
+      '📍 Signed in with Google! Sorting pros around your GPS...': '📍 Connecté avec Google ! Tri des pros autour de votre GPS...'
+    });
     Object.assign(FR, {"Barbers": "Barbiers", "Plumbers": "Plombiers", "Electricians": "Électriciens", "AC Repair": "Climatisation", "Mechanics": "Mécaniciens", "Tailors": "Couturiers", "Cleaners": "Nettoyage", "Tutors": "Répétiteurs", "All": "Tous", "My frequent services": "Mes services fréquents", "Choose up to 5 services. They show first on your home screen.": "Choisissez jusqu’à 5 services. Ils s’affichent en premier sur votre accueil.", "Reset to default": "Rétablir par défaut", "Edit my services": "Modifier mes services", "⚠️ You can pick up to 5 services": "⚠️ Vous pouvez choisir jusqu’à 5 services", "✅ Your services were updated": "✅ Vos services ont été mis à jour", "↩️ Default services restored": "↩️ Services par défaut rétablis"});
     const origTxt = new WeakMap(), origPh = new WeakMap();
     function trFR(t) {
@@ -3602,7 +3626,10 @@
     function applyLangDOM() { walkLang(document.getElementById('app-frame')); }
     new MutationObserver(ms => {
       if (appState.lang !== 'fr') return;
-      ms.forEach(m => m.addedNodes.forEach(n => walkLang(n.nodeType === 1 ? n : n.parentElement)));
+      ms.forEach(m => m.addedNodes.forEach(n => { // skip nodes already replaced in the same batch: a null root used to throw and left the rest of the batch in English
+        const root = n.nodeType === 1 ? n : n.parentElement;
+        if (root && root.isConnected) walkLang(root);
+      }));
     }).observe(document.getElementById('app-frame'), { childList: true, subtree: true });
 
     // ---------------------------------------------------------
@@ -3916,7 +3943,7 @@
       $id('perf-bars').innerHTML = d.bars.map(() => '<div class="flex-1 rounded-t bg-brand-green/80 transition-all duration-500" style="height:0%"></div>').join('');
       setTimeout(() => [...$id('perf-bars').children].forEach((el, i) => el.style.height = Math.max(6, d.bars[i] / max * 100) + '%'), 30);
     }
-    appState.autoSchedule = false;
+    appState.autoSchedule = true; // default: open/close follows the provider's own hours until they turn it off
     function scheduleOpen() {
       return hoursOpenNow(biz.hours && biz.hours.length ? biz.hours : defaultHours());
     }
@@ -3934,8 +3961,10 @@
       $id('biz-auto-sw').innerHTML = sw('biz-auto', auto, 'event.stopPropagation(); setAuto(this.checked)');
       $id('ov-status-title').textContent = on ? 'Open Now' : 'Closed';
       $id('ov-status-sub').textContent = me().paused ? 'Listing paused (see Account)' : (auto ? (on ? 'Auto: open during your hours' : 'Auto: closed outside your hours') : (on ? 'Clients can see and contact you' : 'Hidden from “open now” results'));
-      $id('ov-toggle').className = 'relative w-12 h-7 rounded-full transition shrink-0 ' + (on ? 'bg-brand-green' : 'bg-slate-300') + (auto ? ' opacity-60' : '');
+      $id('ov-toggle').className = 'relative w-12 h-7 rounded-full transition shrink-0 ' + (auto ? 'bg-slate-200 opacity-50 cursor-not-allowed' : (on ? 'bg-brand-green' : 'bg-slate-300'));
       $id('ov-toggle').setAttribute('aria-checked', on);
+      $id('ov-toggle').setAttribute('aria-disabled', auto);
+      $id('ov-auto-hint').classList.toggle('hidden', !auto);
       $id('ov-knob').className = 'absolute top-1 w-5 h-5 rounded-full bg-white shadow transition-all ' + (on ? 'left-6' : 'left-1');
       const pl = $id('ov-plan');
       const cp = currentPlan(), pd = PLANS[cp];
@@ -4022,7 +4051,8 @@
     function svcDone(i) { const x = biz.services[i]; if (!(x.name || '').trim()) return showToast('⚠️ Give the service a name first'); delete x._edit; svcRender(); }
     function svcArchive(i) {
       const x = biz.services[i], cap = PLANS[currentPlan()].svcCap;
-      if (x.archived && svcActive() >= cap) { showToast(`🔒 ${PLANS[currentPlan()].name} plan allows ${cap} active services. Archive another or upgrade`); return openPlans(); }
+      // Restoring is always free: no upgrade prompt. If every active slot is taken, the person just archives another one first.
+      if (x.archived && svcActive() >= cap) return showToast('Active-service limit reached. Archive another service to restore this one');
       x.archived = !x.archived; if (!x.archived) delete x.archived; svcRender(); markDirty();
       showToast(x.archived ? '🗄️ Archived: hidden from clients until you restore it' : '✅ Restored: visible to clients again');
     }
@@ -4042,7 +4072,7 @@
           <input type="time" value="${h.from}" ${h.open ? '' : 'disabled'} class="inp !w-[5.2rem]" onchange="hrSet(${i},'from',this.value,1)" />
           <span class="text-slate-400">–</span>
           <input type="time" value="${h.to}" ${h.open ? '' : 'disabled'} class="inp !w-[5.2rem]" onchange="hrSet(${i},'to',this.value,1)" />
-          <span id="hr-next-${i}" class="text-[10px] font-extrabold text-amber-600 whitespace-nowrap ${isOvernight(h) ? '' : 'hidden'}" title="Closes the next day">+1d</span>
+          <span id="hr-next-${i}" class="text-[10px] font-extrabold text-amber-600 whitespace-nowrap ${isOvernight(h) ? '' : 'hidden'}" title="${trFR('Closes the next day') || 'Closes the next day'}">+1d</span>
         </div>`; }).join('');
     }
     function hrSet(i, k, v, noRender) {
@@ -4108,9 +4138,9 @@
         <div><div class="flex items-center justify-between mb-2"><h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Opening Hours</h3><span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${open ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-600'}">${open ? 'Open' : 'Closed'}</span></div>
         <div class="rounded-xl border border-slate-200 divide-y divide-slate-100">${DAYS.map((d, i) => `<div class="flex justify-between px-3 py-1.5 text-[11px] ${i === t ? 'bg-emerald-50 font-bold' : ''}"><span>${d}</span><span>${h[i].open ? h[i].from + ' – ' + h[i].to + (isOvernight(h[i]) ? ' (+1 day)' : '') : 'Closed'}</span></div>`).join('')}</div></div>
         ${chips ? `<div class="flex flex-wrap gap-2">${chips}</div>` : ''}`;
-      const showPort = planRank(planOf(p)) >= 1 && gal.length > 0;
+      const showPort = planRank(planOf(p)) >= 1 && gal.length > 0; detailShowPort = showPort;
       $id('dtab-portfolio').classList.toggle('hidden', !showPort); $id('dtabs').className = 'grid gap-0.5 bg-slate-100 p-0.5 rounded-xl ' + (showPort ? 'grid-cols-3' : 'grid-cols-2');
-      $id('dpane-portfolio').innerHTML = showPort ? `<h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Portfolio</h3><div class="grid grid-cols-2 gap-2">${gal.map(x => `<div class="relative aspect-square rounded-xl bg-slate-100 bg-cover bg-center" style="background-image:url('${x.src}')">${x.tag && planOf(p) === 'pro' ? `<span class="absolute bottom-1.5 left-1.5 px-1.5 py-0.5 rounded bg-slate-900/80 text-white text-[10px] font-bold">${x.tag}</span>` : ''}</div>`).join('')}</div>` : '';
+      $id('dpane-portfolio').innerHTML = showPort ? `<h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Gallery</h3><div class="grid grid-cols-2 gap-2">${gal.map(x => `<div class="relative aspect-square rounded-xl bg-slate-100 bg-cover bg-center" style="background-image:url('${x.src}')">${x.tag && planOf(p) === 'pro' ? `<span class="absolute bottom-1.5 left-1.5 px-1.5 py-0.5 rounded bg-slate-900/80 text-white text-[10px] font-bold">${x.tag}</span>` : ''}</div>`).join('')}</div>` : '';
     }
 
     // ---- Account ----
@@ -4119,7 +4149,7 @@
       renderLoginMethods();
       $id('nt-pro').innerHTML = sw('sw-ntpro', true, "showToast('🔔 Preference saved')"); $id('nt-ads').innerHTML = sw('sw-ntads', true, "showToast('🔔 Preference saved')");
       $id('acct-pause-sw').innerHTML = sw('sw-pause', !!me().paused, 'pauseListing(this.checked)');
-      $id('acct-plan').textContent = PLANS[currentPlan()].name + ' plan • ' + planExpiryText() + (currentPlan() === 'free' ? ' • redeem coins for Pro time in your wallet' : '');
+      $id('acct-plan').textContent = currentPlan() === 'free' ? 'Free plan • never expires • redeem coins for Pro time in your wallet' : PLANS[currentPlan()].name + ' plan • ' + planExpiryText();
       refRender();
     }
     // ---- Login & Security: phone + optional email (both sign in once an email is added) ----
@@ -4201,12 +4231,12 @@
 
     // ---- Subscription plans (demo) ----
     const PLANS = {
-      free: { id: 'free', name: 'Free', price: 0, badge: '', pill: 'bg-slate-100 text-slate-700', svcCap: 4, portCap: 0, analytics: ['today', 'yesterday'],
-        feats: ['Standard proximity search up to 10 km', 'Call + WhatsApp + social links (Instagram, TikTok, Facebook, website)', 'Up to 4 services/products with text descriptions', 'Promotions & discounts on any service', 'Single cover/profile photo', 'Today + Yesterday analytics', 'Optional ✓ Verified checkmark (separate from paid plans)'] },
+      free: { id: 'free', name: 'Free', price: 0, badge: '', pill: 'bg-slate-100 text-slate-700', svcCap: 5, portCap: 0, analytics: ['today', 'yesterday'],
+        feats: ['Standard proximity search up to 10 km', 'Call + WhatsApp + social links (Instagram, TikTok, Facebook, website)', 'Up to 5 services/products with text descriptions', 'Promotions & discounts on any service', 'Single cover/profile photo', 'Today + Yesterday analytics', 'Optional ✓ Verified checkmark (separate from paid plans)'] },
       plus: { id: 'plus', name: 'Plus', price: 500, badge: '✦', pill: 'bg-sky-100 text-sky-800', svcCap: 12, portCap: 10, analytics: ['today', 'yesterday', '7D'],
-        feats: ['Everything in Free', 'In-app booking requests (clients pick time & service)', 'Portfolio gallery: up to 10 photos', 'Up to 12 services/products with photos', 'Today, Yesterday + 7D analytics', '✦ Plus badge'] },
+        feats: ['Everything in Free', 'In-app booking requests (clients pick time & service)', 'Gallery: up to 10 photos', 'Up to 12 services/products with photos', 'Today, Yesterday + 7D analytics', '✦ Plus badge'] },
       pro: { id: 'pro', name: 'Pro', price: 1500, badge: '★', pill: 'bg-amber-100 text-amber-800', svcCap: Infinity, portCap: 20, analytics: ['today', 'yesterday', '7D', '30D', '1Y'],
-        feats: ['Everything in Plus', 'Priority search placement above lower tiers', 'Unlimited services/products with photos', 'Portfolio up to 20+ photos with showcase / before-after tags', 'Full analytics: Today, Yesterday, 7D, 30D, 1Y', 'Multi-staff/team visibility & lead tracking', '★ Pro badge'] }
+        feats: ['Everything in Plus', 'Priority search placement above lower tiers', 'Unlimited services/products with photos', 'Gallery up to 20+ photos with showcase / before-after tags', 'Full analytics: Today, Yesterday, 7D, 30D, 1Y', 'Multi-staff/team visibility & lead tracking', '★ Pro badge'] }
     };
     const PLAN_ORDER = ['free', 'plus', 'pro'], planRank = id => PLAN_ORDER.indexOf(id);
     appState.plan = 'free'; // default: the provider account starts on Free
@@ -4293,20 +4323,20 @@
     function portRender() {
       const el = $id('biz-sub-portfolio'), btn = $id('bsub-portfolio'); if (!el) return;
       const cur = currentPlan(), cap = PLANS[cur].portCap, locked = cap === 0, n = biz.portfolio.length;
-      btn.textContent = (locked ? '🔒 ' : '') + 'Portfolio';
+      btn.textContent = (locked ? '🔒 ' : '') + 'Gallery';
       if (locked) {
         el.innerHTML = `
           <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
             <div class="grid grid-cols-3 gap-1.5 opacity-60">${Array.from({ length: 6 }, () => '<div class="aspect-square rounded-xl bg-slate-200 flex items-center justify-center text-slate-400 text-lg">🔒</div>').join('')}</div>
             <div class="text-center space-y-1">
-              <p class="text-sm font-extrabold text-slate-900">Portfolio is locked on the Free plan</p>
-              <p class="text-[11px] text-slate-600">Clients trust what they can see. A portfolio lets you show real photos of past work, your shop setup or finished jobs, so they can judge your quality before they book.</p>
+              <p class="text-sm font-extrabold text-slate-900">Gallery is locked on the Free plan</p>
+              <p class="text-[11px] text-slate-600">Clients trust what they can see. A gallery lets you show real photos of past work, your shop setup or finished jobs, so they can judge your quality before they book.</p>
             </div>
             <ul class="space-y-1 text-[11px] text-slate-700">
-              <li class="flex gap-1.5"><span class="text-brand-green font-bold">✦</span><span><b>Plus (500 FCFA/month):</b> up to 10 portfolio photos, shown on your public page</span></li>
+              <li class="flex gap-1.5"><span class="text-brand-green font-bold">✦</span><span><b>Plus (500 FCFA/month):</b> up to 10 gallery photos, shown on your public page</span></li>
               <li class="flex gap-1.5"><span class="text-brand-green font-bold">★</span><span><b>Pro (1,500 FCFA/month):</b> 20+ photos with Showcase and Before / After tags</span></li>
             </ul>
-            <button onclick="openPlans()" class="w-full py-2.5 rounded-xl bg-brand-green text-white text-xs font-bold">Upgrade to unlock Portfolio</button>
+            <button onclick="openPlans()" class="w-full py-2.5 rounded-xl bg-brand-green text-white text-xs font-bold">Upgrade to unlock Gallery</button>
             <p class="text-[10px] text-slate-400 text-center">Your single cover/profile photo stays free: change it in Business Info.</p>
           </div>`;
         return;
@@ -4314,7 +4344,7 @@
       const full = n >= cap, pro = cur === 'pro';
       el.innerHTML = `
         <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
-          <div class="flex items-center justify-between"><p class="text-sm font-extrabold text-slate-900">Portfolio gallery</p><p class="text-[11px] font-bold ${full ? 'text-amber-700' : 'text-slate-500'}">${n} / ${cap}${pro ? '+' : ''} photos</p></div>
+          <div class="flex items-center justify-between"><p class="text-sm font-extrabold text-slate-900">Gallery</p><p class="text-[11px] font-bold ${full ? 'text-amber-700' : 'text-slate-500'}">${n} / ${cap}${pro ? '+' : ''} photos</p></div>
           <p class="text-[11px] text-slate-500">Add photos of past work, shop setups or completed jobs. They appear on your public page.${pro ? ' Tag photos as Showcase, Before or After.' : ''}</p>
           <div class="grid grid-cols-3 gap-2">${biz.portfolio.map((x, i) => `
             <div class="space-y-1">
@@ -4476,14 +4506,14 @@
     const fmtCd = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
     function renderWallet() {
       walletSync(); const w = wallet, now = Date.now(), full = w.coins >= WALLET_CAP, cd = w.cdEnd > now, out = w.adsLeft === 0;
-      const canWatch = !full && !cd && !out;
+      const blocked = adsBlocked(), exp = blocked ? planExpiry() : null, canWatch = !blocked && !full && !cd && !out;
       const note = full ? 'Wallet full — redeem coins to earn more' : out ? `Daily ads reset in <span id="wl-reset">${Math.ceil((w.resetAt - now) / 3600000)}h</span>` : cd ? `Next ad in <span id="wl-cd">${fmtCd(w.cdEnd - now)}</span>` : 'Ready — watch now';
       $id('wallet-body').innerHTML = `
         <div class="bg-white rounded-2xl border border-slate-200 p-4">
           <div class="flex items-end justify-between"><div><p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Your balance</p><p class="text-4xl font-black text-slate-900">${w.coins} <span class="text-lg text-slate-400">🪙</span></p></div><p class="text-xs font-bold text-slate-500">${w.coins} / ${WALLET_CAP} Coins</p></div>
           <div class="mt-3 h-3 rounded-full bg-slate-100 overflow-hidden"><div class="h-full rounded-full bg-gradient-to-r from-amber-300 to-amber-500 transition-all" style="width:${Math.min(100, w.coins / WALLET_CAP * 100)}%"></div></div>
           <button onclick="watchAd()" ${canWatch ? '' : 'disabled'} class="mt-4 w-full py-3.5 rounded-xl font-extrabold text-sm ${canWatch ? 'bg-brand-green text-white shadow-[0_3px_0_#047857] active:translate-y-0.5' : 'bg-slate-200 text-slate-400 cursor-not-allowed'}">▶ Watch an ad to earn one coin</button>
-          <div class="mt-2.5 flex items-center justify-between text-[11px] font-bold"><span class="text-slate-600">${w.adsLeft} of ${ADS_PER_DAY} ads left today</span><span class="text-amber-700">${note}</span></div>
+          ${blocked ? `<div class="mt-2.5 p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-[11px] font-semibold text-amber-900 leading-snug">⭐ Ads are paused while you have a Plus or Pro plan. Your coins stay in your wallet, and watching ads will resume when your plan ends.${exp ? `<span class="block mt-1 font-extrabold">Your plan ends on ${fmtDate(exp.at)}</span>` : ''}</div>` : `<div class="mt-2.5 flex items-center justify-between text-[11px] font-bold"><span class="text-slate-600">${w.adsLeft} of ${ADS_PER_DAY} ads left today</span><span class="text-amber-700">${note}</span></div>`}
         </div>
         <div><h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2">Redeem for Pro</h3>
         <div class="grid grid-cols-3 gap-2">${REWARDS.map(r => { const ok = w.coins >= r.cost; return `
@@ -4513,8 +4543,9 @@
     function openWallet() { renderAccount(); renderWallet(); $id('prov-wallet').classList.remove('hidden'); }
     function closeWallet() { $id('prov-wallet').classList.add('hidden'); renderOverview(); renderAccount(); }
     let adTimer = null;
+    const adsBlocked = () => currentPlan() !== 'free'; // Plus and Pro (paid or coin-redeemed) don't watch ads; the wallet stays visible
     function watchAd() {
-      walletSync(); if (wallet.coins >= WALLET_CAP || wallet.cdEnd || wallet.adsLeft === 0 || adTimer) return;
+      walletSync(); if (adsBlocked() || wallet.coins >= WALLET_CAP || wallet.cdEnd || wallet.adsLeft === 0 || adTimer) return;
       let n = 5; $id('ad-count').textContent = n; $id('ad-bar').style.width = '0%'; $id('ad-overlay').classList.remove('hidden');
       adTimer = setInterval(() => { n--; $id('ad-count').textContent = Math.max(n, 0); $id('ad-bar').style.width = (5 - n) / 5 * 100 + '%'; if (n <= 0) adDone(); }, 1000);
     }
