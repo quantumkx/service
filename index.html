@@ -204,7 +204,7 @@
         </button>
         <button onclick="openClientAccountModal()" class="flex flex-col items-center gap-0.5 text-slate-400 hover:text-slate-700 relative">
           <i data-lucide="user-round" class="w-5 h-5"></i>
-          <span class="text-[10px] font-semibold">Sign in</span>
+          <span class="text-[10px] font-semibold">Sign in</span><span class="hc-dot hidden absolute top-0 right-1 w-2.5 h-2.5 rounded-full bg-brand-red"></span>
         </button>
         <button onclick="showView('view-landing')" class="flex flex-col items-center gap-0.5 text-slate-400 hover:text-slate-700">
           <i data-lucide="log-out" class="w-5 h-5"></i>
@@ -536,8 +536,9 @@
       <!-- Top Header with Location Switcher -->
       <header class="bg-white px-4 pt-3.5 pb-3 border-b border-slate-200/80 shadow-sm z-20">
         <div class="flex items-center justify-between gap-2">
-          <!-- Clickable Location Bar -->
-          <button onclick="openLocationModal()" class="flex-1 flex items-center gap-2.5 text-left bg-slate-100/90 hover:bg-slate-200/70 px-3 py-2 rounded-xl transition min-w-0">
+          <!-- Location picker + Saved Places bookmark, joined in one pill -->
+          <div class="flex-1 flex items-stretch gap-1 p-1 bg-slate-100/90 rounded-xl min-w-0">
+          <button onclick="openLocationModal()" class="flex-1 flex items-center gap-2.5 text-left hover:bg-slate-200/70 px-2.5 py-1 rounded-lg transition min-w-0">
             <div class="w-8 h-8 rounded-lg bg-brand-green/10 text-brand-green flex items-center justify-center shrink-0">
               <i data-lucide="map-pin" class="w-4 h-4"></i>
             </div>
@@ -554,9 +555,16 @@
             </div>
           </button>
 
-          <!-- User Profile / Saved Places Button -->
-          <button id="btn-saved-places" onclick="openLocationModal('saved')" title="Saved Places" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 relative shrink-0">
-            <i data-lucide="bookmark" class="w-4 h-4"></i>
+          <!-- Saved Places bookmark (still clickable, part of the picker pill) -->
+          <button id="btn-saved-places" onclick="openLocationModal('saved')" title="Saved Places" aria-label="Saved Places" class="w-10 flex items-center justify-center rounded-lg bg-brand-green text-white hover:bg-brand-darkGreen shadow-sm shrink-0 transition">
+            <i data-lucide="bookmark" class="w-4 h-4 fill-white"></i>
+          </button>
+          </div>
+
+          <!-- Notification bell -->
+          <button id="btn-client-bell" onclick="openNotifications(true)" title="Notifications" aria-label="Notifications" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 relative shrink-0">
+            <i data-lucide="bell" class="w-4 h-4"></i>
+            <span id="client-bell-badge" class="hidden absolute -top-1 -right-1 min-w-[1.1rem] h-[1.1rem] px-1 rounded-full bg-brand-red text-white text-[10px] font-bold flex items-center justify-center"></span>
           </button>
         </div>
 
@@ -655,7 +663,7 @@
         <button onclick="openClientAccountModal()" id="nav-client-account" class="flex flex-col items-center gap-0.5 text-slate-400 hover:text-slate-700 relative">
           <i data-lucide="user-round" class="w-5 h-5"></i>
           <span id="nav-account-label" class="text-[10px] font-semibold">Account</span>
-          <span id="client-booking-badge" class="hidden absolute -top-1 right-1 w-4 h-4 rounded-full bg-brand-red text-white text-[9px] font-bold flex items-center justify-center">1</span>
+          <span class="hc-dot hidden absolute top-0 right-1 w-2.5 h-2.5 rounded-full bg-brand-red"></span>
         </button>
         <button onclick="showView('view-landing')" class="flex flex-col items-center gap-0.5 text-slate-400 hover:text-slate-700">
           <i data-lucide="log-out" class="w-5 h-5"></i>
@@ -715,6 +723,12 @@
             <div class="bg-white rounded-xl border border-slate-200 py-1.5 text-center"><p class="text-[9px] font-bold uppercase tracking-wider text-slate-400">Rating</p><p class="text-xs font-extrabold text-amber-500"><span id="ov-rating">4.9</span> ★</p></div>
             <div class="bg-white rounded-xl border border-slate-200 py-1.5 text-center"><p class="text-[9px] font-bold uppercase tracking-wider text-slate-400">Radius</p><p id="ov-radius" class="text-xs font-extrabold text-brand-green">6 km</p></div>
           </div>
+
+          <button id="hc-prov-card" onclick="openHistory('provider')" class="w-full flex items-center justify-between p-3.5 rounded-2xl bg-white border border-slate-200">
+            <span class="flex items-center gap-2.5 text-xs font-extrabold text-slate-900"><i data-lucide="history" class="w-4 h-4"></i><span id="hc-prov-title"></span></span>
+            <span class="flex items-center gap-2"><span id="hc-prov-dot" class="hidden w-2.5 h-2.5 rounded-full bg-brand-red"></span><i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i></span>
+            <span id="hc-prov-sub" class="hidden"></span>
+          </button>
 
           <div class="bg-white rounded-2xl border border-slate-200 p-4">
             <div class="flex items-start justify-between gap-2">
@@ -861,6 +875,11 @@
         <div id="prov-panel-account" class="hidden space-y-3">
           <h2 class="text-base font-extrabold text-slate-900">Account</h2>
 
+          <button onclick="openHistory('provider')" class="w-full flex items-center justify-between p-3.5 rounded-2xl bg-white border border-slate-200">
+            <span class="flex items-center gap-2.5 text-xs font-extrabold text-slate-900"><i data-lucide="history" class="w-4 h-4"></i>Contact history</span>
+            <span class="flex items-center gap-2"><span class="hc-pdot hidden w-2.5 h-2.5 rounded-full bg-brand-red"></span><i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i></span>
+          </button>
+
           <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
             <h3 class="text-sm font-extrabold text-slate-900">🔐 Login & Security</h3>
             <div class="flex justify-between text-xs"><span class="text-slate-500">Phone</span><span id="acct-phone" class="font-bold text-slate-800"></span></div>
@@ -923,7 +942,7 @@
       <nav class="bg-white border-t border-slate-200 grid grid-cols-4 z-20">
         <button id="ptab-overview" onclick="switchProviderTab('overview')" class="py-2.5 flex flex-col items-center gap-0.5 text-[11px] font-bold"><i data-lucide="layout-dashboard" class="w-5 h-5"></i>Overview</button>
         <button id="ptab-business" onclick="switchProviderTab('business')" class="py-2.5 flex flex-col items-center gap-0.5 text-[11px] font-bold"><i data-lucide="store" class="w-5 h-5"></i>My Business</button>
-        <button id="ptab-account" onclick="switchProviderTab('account')" class="py-2.5 flex flex-col items-center gap-0.5 text-[11px] font-bold"><i data-lucide="user-round" class="w-5 h-5"></i>Account</button>
+        <button id="ptab-account" onclick="switchProviderTab('account')" class="py-2.5 flex flex-col items-center gap-0.5 text-[11px] font-bold"><span class="relative inline-flex"><i data-lucide="user-round" class="w-5 h-5"></i><span class="hc-pdot hidden absolute -top-0.5 -right-1 w-2.5 h-2.5 rounded-full bg-brand-red"></span></span>Account</button>
         <button onclick="showView('view-landing')" class="py-2.5 flex flex-col items-center gap-0.5 text-[11px] font-bold text-slate-400 hover:text-slate-700"><i data-lucide="log-out" class="w-5 h-5"></i>Switch Role</button>
       </nav>
 
@@ -1232,6 +1251,7 @@
               <div><p id="rv-stars" class="text-amber-500 text-sm leading-none">★★★★★</p><p id="rv-count" class="text-[11px] text-slate-600 mt-1"></p></div>
             </div>
             <p class="flex items-center justify-between gap-2 text-[11px] text-slate-500 px-1"><span>Had a problem with this provider?</span><button id="rv-report-btn" onclick="openReport()" class="font-semibold underline hover:text-red-600 shrink-0">🚩 Report</button></p>
+            <p id="rv-locked" class="hidden p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-600"></p>
             <div id="detail-review-form" class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
               <p class="text-xs font-extrabold text-slate-900">Write a review</p>
               <div id="rv-pick" class="flex gap-1 text-2xl text-amber-400"></div>
@@ -1377,6 +1397,10 @@
               <p id="ca-email-hint" class="text-[10px] text-slate-400 mt-1"></p></div>
           </div>
 
+          <button onclick="openHistory('client')" class="w-full flex items-center justify-between p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+            <span class="flex items-center gap-2.5 text-xs font-extrabold text-slate-900"><i data-lucide="history" class="w-4 h-4"></i>Contact history</span>
+            <span class="flex items-center gap-2"><span class="hc-dot hidden w-2.5 h-2.5 rounded-full bg-brand-red"></span><i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i></span>
+          </button>
           <button onclick="openNotifications()" class="w-full flex items-center justify-between p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
             <span class="flex items-center gap-2.5 text-xs font-extrabold text-slate-900"><i data-lucide="bell" class="w-4 h-4"></i>Notifications</span>
             <span class="flex items-center gap-2"><span id="ca-notif-count" class="hidden min-w-[1.25rem] h-5 px-1 rounded-full bg-brand-red text-white text-[10px] font-bold flex items-center justify-center"></span><i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i></span>
@@ -1947,7 +1971,7 @@
     }
     function applyGuestUI() {
       $id('nav-account-label').textContent = appState.guest ? 'Sign in' : 'Account'; updateNotifBadge();
-      $id('btn-saved-places').classList.toggle('hidden', appState.guest); $id('loc-sec-saved').classList.toggle('hidden', appState.guest);
+      $id('btn-saved-places').classList.toggle('hidden', appState.guest); $id('btn-client-bell').classList.toggle('hidden', appState.guest); $id('loc-sec-saved').classList.toggle('hidden', appState.guest);
     }
     function startSearch(q) {
       q = (q || '').trim();
@@ -2437,8 +2461,8 @@
             </div>
 
             <div class="mt-2.5 grid grid-cols-3 gap-2">
-              <a href="tel:${p.phone}" onclick="event.stopPropagation()" class="py-2 px-2 rounded-lg bg-white hover:bg-slate-100 border border-slate-700 text-slate-900 font-bold text-[11px] flex items-center justify-center gap-1.5 transition"><i data-lucide="phone-call" class="w-4 h-4"></i><span class="leading-none">Call</span></a>
-              <a href="${msgChannel(p).href}" target="_blank" rel="noopener" onclick="event.stopPropagation(); return !requireAccount('Create an account to message providers. You can still call them.')" class="py-2 px-2 rounded-lg bg-brand-green hover:bg-brand-darkGreen text-white font-bold text-[11px] shadow-sm flex items-center justify-center gap-1.5 transition"><i data-lucide="message-circle" class="w-4 h-4"></i><span class="leading-none">${msgChannel(p).label}</span></a>
+              <a data-pid="${p.id}" href="tel:${p.phone}" onclick="event.stopPropagation()" class="py-2 px-2 rounded-lg bg-white hover:bg-slate-100 border border-slate-700 text-slate-900 font-bold text-[11px] flex items-center justify-center gap-1.5 transition"><i data-lucide="phone-call" class="w-4 h-4"></i><span class="leading-none">Call</span></a>
+              <a data-pid="${p.id}" href="${msgChannel(p).href}" target="_blank" rel="noopener" onclick="event.stopPropagation(); return !requireAccount('Create an account to message providers. You can still call them.')" class="py-2 px-2 rounded-lg bg-brand-green hover:bg-brand-darkGreen text-white font-bold text-[11px] shadow-sm flex items-center justify-center gap-1.5 transition"><i data-lucide="message-circle" class="w-4 h-4"></i><span class="leading-none">${msgChannel(p).label}</span></a>
               <a href="https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}" target="_blank" rel="noopener" onclick="event.stopPropagation()" class="py-2 px-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-bold text-[11px] shadow-sm flex items-center justify-center gap-1.5 transition"><i data-lucide="map" class="w-4 h-4 text-brand-yellow"></i><span class="leading-none">Directions</span></a>
             </div>
           </div>
@@ -2653,8 +2677,8 @@
 
       // Render Services & Prices (first 3, expandable) + reviews
       detailSvcAll = false; rvAll = false; rvPick = 0; document.getElementById('rv-text').value = '';
+      document.getElementById('detail-review-form').dataset.preview = override ? '1' : '';
       renderDetailServices(); renderReviews(); detailTab('services');
-      document.getElementById('detail-review-form').classList.toggle('hidden', !!override);
       renderStoreExtra(p);
 
       // Pre-fill booking location & saved landmark note
@@ -2752,6 +2776,7 @@
       const b = document.getElementById('rv-toggle');
       b.classList.toggle('hidden', all.length <= 3);
       b.textContent = rvAll ? 'Show less' : `Show all (${all.length})`;
+      hcGate();
     }
     function toggleReviews() { rvAll = !rvAll; renderReviews(); }
     function rvSetPick(i) { rvPick = i; renderReviews(); }
@@ -2760,7 +2785,10 @@
       const t = document.getElementById('rv-text').value.trim();
       if (!rvPick) return showToast('⚠️ Tap a star rating first');
       if (!t) return showToast('⚠️ Write a short comment');
-      const id = appState.selectedProvider.id;
+      const id = appState.selectedProvider.id, job = hcJob(id);
+      if (!job) return showToast('🔒 Confirm a completed job first');
+      if (appState.contacts.some(x => x.pid === id && x.state === 'reviewed')) return showToast('✓ You already reviewed this provider');
+      job.state = 'reviewed';
       (appState.userReviews[id] = appState.userReviews[id] || []).unshift({ n: 'You', r: rvPick, t, d: 'Just now' });
       rvPick = 0; document.getElementById('rv-text').value = ''; renderReviews(); showToast('⭐ Review posted');
     }
@@ -2820,8 +2848,8 @@
     // ---- Notifications (bookings live here now) ----
     const unreadCount = () => appState.notifs.filter(n => !n.read).length;
     function updateNotifBadge() {
-      const n = appState.guest ? 0 : unreadCount(), b = document.getElementById('client-booking-badge'), c = document.getElementById('ca-notif-count');
-      [b, c].forEach(el => { el.textContent = n; el.classList.toggle('hidden', n === 0); });
+      const n = appState.guest ? 0 : unreadCount(), c = document.getElementById('ca-notif-count'), h = document.getElementById('client-bell-badge');
+      [c, h].forEach(el => { el.textContent = n; el.classList.toggle('hidden', n === 0); });
     }
     function renderNotifications() {
       const ico = { booking: '📅', reminder: '⏰', info: '👋' };
@@ -2837,11 +2865,13 @@
     }
     function notifRead(id) { const n = appState.notifs.find(x => x.id === id); if (n && !n.read) { n.read = true; updateNotifBadge(); renderNotifications(); } }
     function notifReadAll() { appState.notifs.forEach(n => n.read = true); updateNotifBadge(); renderNotifications(); }
-    function openNotifications() {
+    let notifFromHeader = false;
+    function openNotifications(fromHeader) {
+      notifFromHeader = fromHeader === true;
       closeModal('modal-account'); renderNotifications();
       document.getElementById('page-notifs').classList.remove('hidden'); lucide.createIcons();
     }
-    function closeNotifications() { document.getElementById('page-notifs').classList.add('hidden'); openClientAccountModal(); }
+    function closeNotifications() { document.getElementById('page-notifs').classList.add('hidden'); if (!notifFromHeader) openClientAccountModal(); notifFromHeader = false; }
     function navHL(active) {
       [['explore', 'nav-client-explore'], ['fav', 'nav-client-fav'], ['account', 'nav-client-account']].forEach(([k, id]) => {
         const b = document.getElementById(id), on = k === active;
@@ -4831,6 +4861,125 @@
   }).observe(document.body, { childList: true, subtree: true });
   scan(document);
 })();
+</script>
+
+<script>
+  // ---- Contact history → verified reviews ----
+  // state: open -> marked (provider) -> confirmed (client) -> reviewed
+  appState.contacts = [];
+  const hcJob = pid => appState.contacts.find(c => c.pid === pid && c.state === 'confirmed');
+  let hcRole = 'client';
+
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[data-pid], #detail-call-btn, #detail-msg-btn');
+    if (!a) return;
+    const detail = !a.dataset.pid, href = a.getAttribute('href') || '';
+    if (detail && document.getElementById('detail-review-form').dataset.preview) return;
+    if (appState.guest && !href.startsWith('tel:')) return; // guests are blocked from messaging
+    const p = detail ? appState.selectedProvider : providers.find(x => x.id === a.dataset.pid);
+    if (!p) return;
+    const kind = href.startsWith('tel:') ? 'Call' : href.startsWith('sms:') ? 'SMS' : 'WhatsApp';
+    let c = appState.contacts.find(x => x.pid === p.id && (x.state === 'open' || x.state === 'marked'));
+    if (!c && appState.contacts.some(x => x.pid === p.id && (x.state === 'confirmed' || x.state === 'reviewed'))) return; // one entry / one review per provider
+    if (!c) appState.contacts.unshift(c = { id: 'hc-' + Date.now(), pid: p.id, provider: p.name, state: 'open' });
+    Object.assign(c, { kind, at: Date.now(), client: appState.guest ? 'Guest' : (document.getElementById('ca-name').value.trim() || appState.client.phone) });
+    if (!detail || appState.selectedProvider === p) hcRefresh();
+  }, true);
+
+  function hcRefresh() {
+    const due = !appState.guest && appState.contacts.some(c => c.state === 'marked');
+    document.querySelectorAll('.hc-dot').forEach(d => d.classList.toggle('hidden', !due));
+    hcProvRefresh();
+    if (appState.selectedProvider) hcGate();
+  }
+  // Provider side: contacts still "open" are waiting for the provider to mark them complete
+  function hcProvRefresh() {
+    const n = appState.contacts.filter(c => c.state === 'open' && c.pid === providers[0].id).length;
+    document.querySelectorAll('.hc-pdot').forEach(d => d.classList.toggle('hidden', !n));
+    const card = document.getElementById('hc-prov-card');
+    if (card) {
+      card.classList.toggle('border-brand-red/40', !!n);
+      card.classList.toggle('border-slate-200', !n);
+      document.getElementById('hc-prov-dot').classList.toggle('hidden', !n);
+      document.getElementById('hc-prov-title').textContent = n ? n + (n === 1 ? ' contact to close out' : ' contacts to close out') : 'Contact history';
+      document.getElementById('hc-prov-sub').textContent = n ? 'Mark them complete so your clients can leave a verified review.' : 'Clients who contact you appear here. Mark jobs complete so they can review.';
+    }
+    if (typeof applyLangDOM === 'function') applyLangDOM();
+  }
+  function hcGate() {
+    const form = document.getElementById('detail-review-form'), note = document.getElementById('rv-locked');
+    const pid = appState.selectedProvider.id, preview = !!form.dataset.preview;
+    const open = !preview && !appState.guest && !!hcJob(pid);
+    form.classList.toggle('hidden', !open);
+    note.classList.toggle('hidden', open || preview);
+    const marked = appState.contacts.some(c => c.pid === pid && c.state === 'marked');
+    const reviewed = appState.contacts.some(c => c.pid === pid && c.state === 'reviewed');
+    note.textContent = reviewed ? '✓ You already reviewed this provider.' : marked && !appState.guest ? '🔒 Confirm the job in your contact history to leave a review.' : '🔒 Reviews unlock after the provider marks your job complete and you confirm it.';
+    // shortcut always shown to signed-in clients while the review form is locked
+    if (!appState.guest && !open && !reviewed)
+      note.insertAdjacentHTML('beforeend', `<button onclick="openHistory('client')" class="mt-2 w-full py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold">View contact history</button>`);
+  }
+
+  document.getElementById('app-frame').insertAdjacentHTML('beforeend', `
+    <div id="page-history" class="hidden absolute inset-0 bg-slate-50 z-50 flex flex-col">
+      <div class="px-5 py-4 bg-white border-b border-slate-100 flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-slate-900">Contact history</h3>
+        <button aria-label="Close" onclick="document.getElementById('page-history').classList.add('hidden')" class="p-2 rounded-full bg-slate-100 text-slate-600"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div id="hc-list" class="flex-1 overflow-y-auto p-4 space-y-2"></div>
+    </div>`);
+
+  function openHistory(role) {
+    hcRole = role; hcRender();
+    document.getElementById('page-history').classList.remove('hidden'); lucide.createIcons();
+  }
+  function hcRender() {
+    const pro = hcRole === 'provider', list = appState.contacts.filter(c => pro ? c.pid === providers[0].id : (c.state !== 'declined' || c.by === 'client'));
+    const btn = (c, to, label) => `<button onclick="hcSet('${c.id}','${to}')" class="w-full py-2 rounded-xl bg-brand-green hover:bg-brand-darkGreen text-white text-xs font-bold">${label}</button>`;
+    const tag = t => `<p class="text-[11px] font-bold text-slate-500">${t}</p>`;
+    const no = (c, who) => `<button onclick="hcSet('${c.id}','declined','${who}')" class="w-full py-2 rounded-xl bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 text-xs font-bold">No job done</button>`;
+    const undo = (c, to = 'open') => `<button onclick="hcSet('${c.id}','${to}')" class="text-[11px] font-bold text-slate-500 underline">Undo</button>`;
+    document.getElementById('hc-list').innerHTML = list.map(c => `
+      <div class="p-3.5 rounded-2xl bg-white border border-slate-200 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <p class="text-xs font-extrabold text-slate-900">${esc(pro ? c.client : c.provider)}</p>
+          ${!pro && c.state === 'marked' ? '<span class="w-2.5 h-2.5 rounded-full bg-brand-red shrink-0"></span>' : ''}
+        </div>
+        <p class="text-[11px] text-slate-500"><span>${c.kind === 'Call' ? 'Call' : c.kind}</span> <span>${new Date(c.at).toLocaleString(appState.lang === 'fr' ? 'fr-FR' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' })}</span></p>
+        ${c.state === 'open' ? (pro ? `<div class="grid grid-cols-2 gap-2">${btn(c, 'marked', 'Job completed')}${no(c, 'provider')}</div>` : tag('Waiting for the provider to confirm the job'))
+        : c.state === 'declined' ? (c.by === 'client' ? (pro ? tag('Client says no job was done') : tag('You said no job was done') + undo(c, 'marked')) : tag('Dismissed: no job done') + undo(c))
+        : c.state === 'marked' ? (pro ? tag('Waiting for the client to confirm') : tag('The provider marked this job complete.') + `<div class="grid grid-cols-2 gap-2">${btn(c, 'confirmed', 'Confirm service received')}${no(c, 'client')}</div>`)
+        : c.state === 'confirmed' ? (pro ? tag('✓ Confirmed by client') : `<button onclick="hcReview('${c.pid}')" class="w-full py-2 rounded-xl bg-brand-green text-white text-xs font-bold">Write a review</button>`)
+        : tag('✓ Reviewed')}
+      </div>`).join('') || `<p class="text-xs text-slate-500">${pro ? 'No client has contacted you yet.' : 'You haven’t contacted any provider yet.'}</p>`;
+  }
+  function hcSet(id, state, by) {
+    const c = appState.contacts.find(x => x.id === id);
+    if (!c) return;
+    c.state = state; if (state === 'declined') c.by = by; else delete c.by;
+    hcRender(); hcRefresh();
+  }
+  function hcReview(pid) {
+    document.getElementById('page-history').classList.add('hidden'); closeModal('modal-account');
+    openProviderProfile(pid); detailTab('reviews');
+  }
+
+  hcProvRefresh();
+  FR_PAT.unshift([/^1 contact to close out$/, '1 contact à clôturer'], [/^(\d+) contacts to close out$/, '$1 contacts à clôturer']);
+  Object.assign(FR, {
+    'Mark them complete so your clients can leave a verified review.': 'Marquez-les comme terminés pour que vos clients puissent laisser un avis vérifié.',
+    'Clients who contact you appear here. Mark jobs complete so they can review.': 'Les clients qui vous contactent apparaissent ici. Marquez les travaux comme terminés pour qu’ils puissent laisser un avis.',
+    'No job done': 'Aucun travail effectué', 'Dismissed: no job done': 'Ignoré : aucun travail effectué', 'Undo': 'Annuler',
+    '✓ You already reviewed this provider.': '✓ Vous avez déjà laissé un avis pour ce prestataire.', '✓ You already reviewed this provider': '✓ Vous avez déjà laissé un avis pour ce prestataire',
+    'Client says no job was done': 'Le client indique qu’aucun travail n’a été fait', 'You said no job was done': 'Vous avez indiqué qu’aucun travail n’a été fait',
+    'Open contact history': 'Ouvrir l’historique de contacts',
+    'Contact history': 'Historique de contacts', 'View contact history': 'Voir l’historique de contacts', 'Job completed': 'Travail terminé', 'Confirm service received': 'Confirmer le service reçu',
+    'Waiting for the provider to confirm the job': 'En attente de la confirmation du prestataire', 'Waiting for the client to confirm': 'En attente de la confirmation du client', 'The provider marked this job complete.': 'Le prestataire a marqué ce travail comme terminé.',
+    '✓ Confirmed by client': '✓ Confirmé par le client', '✓ Reviewed': '✓ Avis publié', 'Write a review': 'Écrire un avis', 'No client has contacted you yet.': 'Aucun client ne vous a contacté pour le moment.', 'You haven’t contacted any provider yet.': 'Vous n’avez contacté aucun prestataire pour le moment.',
+    'Guest': 'Invité', '🔒 Confirm a completed job first': '🔒 Confirmez d’abord un travail terminé',
+    '🔒 Confirm the job in your contact history to leave a review.': '🔒 Confirmez le travail dans votre historique de contacts pour laisser un avis.',
+    '🔒 Reviews unlock after the provider marks your job complete and you confirm it.': '🔒 Les avis se débloquent quand le prestataire marque le travail comme terminé et que vous le confirmez.'
+  });
 </script>
 </body>
 </html>
