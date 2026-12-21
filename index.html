@@ -2786,7 +2786,7 @@
       if (!rvPick) return showToast('⚠️ Tap a star rating first');
       if (!t) return showToast('⚠️ Write a short comment');
       const id = appState.selectedProvider.id, job = hcJob(id);
-      if (!job) return showToast('🔒 Confirm a completed job first');
+      if (!job) return showToast('🔒 Reviews unlock only after you contact this provider and the job is completed');
       if (appState.contacts.some(x => x.pid === id && x.state === 'reviewed')) return showToast('✓ You already reviewed this provider');
       job.state = 'reviewed';
       (appState.userReviews[id] = appState.userReviews[id] || []).unshift({ n: 'You', r: rvPick, t, d: 'Just now' });
@@ -4914,7 +4914,7 @@
     note.classList.toggle('hidden', open || preview);
     const marked = appState.contacts.some(c => c.pid === pid && c.state === 'marked');
     const reviewed = appState.contacts.some(c => c.pid === pid && c.state === 'reviewed');
-    note.textContent = reviewed ? '✓ You already reviewed this provider.' : marked && !appState.guest ? '🔒 Confirm the job in your contact history to leave a review.' : '🔒 Reviews unlock after the provider marks your job complete and you confirm it.';
+    note.textContent = reviewed ? '✓ You already reviewed this provider.' : marked && !appState.guest ? '🔒 Confirm the job in your contact history to leave a review.' : '🔒 Reviews only unlock after you contact this provider and the job is successfully completed: the provider marks it done, then you confirm it in your contact history.';
     // shortcut always shown to signed-in clients while the review form is locked
     if (!appState.guest && !open && !reviewed)
       note.insertAdjacentHTML('beforeend', `<button onclick="openHistory('client')" class="mt-2 w-full py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold">View contact history</button>`);
@@ -4976,9 +4976,9 @@
     'Contact history': 'Historique de contacts', 'View contact history': 'Voir l’historique de contacts', 'Job completed': 'Travail terminé', 'Confirm service received': 'Confirmer le service reçu',
     'Waiting for the provider to confirm the job': 'En attente de la confirmation du prestataire', 'Waiting for the client to confirm': 'En attente de la confirmation du client', 'The provider marked this job complete.': 'Le prestataire a marqué ce travail comme terminé.',
     '✓ Confirmed by client': '✓ Confirmé par le client', '✓ Reviewed': '✓ Avis publié', 'Write a review': 'Écrire un avis', 'No client has contacted you yet.': 'Aucun client ne vous a contacté pour le moment.', 'You haven’t contacted any provider yet.': 'Vous n’avez contacté aucun prestataire pour le moment.',
-    'Guest': 'Invité', '🔒 Confirm a completed job first': '🔒 Confirmez d’abord un travail terminé',
+    'Guest': 'Invité', '🔒 Reviews unlock only after you contact this provider and the job is completed': '🔒 Les avis se débloquent uniquement après avoir contacté ce prestataire et la réalisation du travail',
     '🔒 Confirm the job in your contact history to leave a review.': '🔒 Confirmez le travail dans votre historique de contacts pour laisser un avis.',
-    '🔒 Reviews unlock after the provider marks your job complete and you confirm it.': '🔒 Les avis se débloquent quand le prestataire marque le travail comme terminé et que vous le confirmez.'
+    '🔒 Reviews only unlock after you contact this provider and the job is successfully completed: the provider marks it done, then you confirm it in your contact history.': '🔒 Les avis ne se débloquent qu’après avoir contacté ce prestataire et que le travail a été confirmez avec succès dans votre historique de contacts .'
   });
 </script>
 </body>
