@@ -4988,7 +4988,7 @@ function vzDetail(p){$id('detail-modes').innerHTML=MODES.filter(m=>p.modes.inclu
 function vzRelang(){CATEGORIES.slice(1).forEach(c=>c.label=catName(c.id));pick('reg');modes('reg');if(biz.ready){pick('biz');modes('biz')}renderSortedCategoryPills();renderClientProviders();team()}
 // ---- Team (Pro). UI gating only: the server must enforce these rights ----
 appState.team=[];appState.asManager=false;appState.replies={};
-function team(){let el=$id('vz-team');if(!el){$id('prov-panel-account').insertAdjacentHTML('beforeend','<div id="vz-team" class="bg-white rounded-2xl border p-4 space-y-2 text-xs"></div>');el=$id('vz-team')}
+function team(){let el=$id('vz-team');if(!el){document.querySelector('#acct-phone').closest('.rounded-2xl').insertAdjacentHTML('afterend','<div id="vz-team" class="bg-white rounded-2xl border p-4 space-y-2 text-xs"></div>');el=$id('vz-team')}
 const m=appState.asManager,pro=currentPlan()==='pro';
 ['#acct-phone','#acct-plan'].forEach(q=>document.querySelector(q).closest('.rounded-2xl').classList.toggle('hidden',m));
 ['#biz-phone','#biz-wa','#biz-wa-same'].forEach(q=>document.querySelector(q).disabled=m);
