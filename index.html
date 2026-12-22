@@ -1342,7 +1342,7 @@
 
           <div class="flex items-center gap-3">
             <div class="w-14 h-14 rounded-2xl bg-slate-900 text-white font-extrabold text-lg flex items-center justify-center shrink-0">U</div>
-            <div class="flex-1 min-w-0"><label class="lbl">Your name</label><input id="ca-name" class="inp" placeholder="Enter your name" onchange="showToast('✅ Profile updated')" /></div>
+            <div class="flex-1 min-w-0"><label class="lbl">Your name</label><input id="ca-name" value="COOVI" class="inp" placeholder="Enter your name" onchange="showToast('✅ Profile updated')" /></div>
           </div>
 
           <div class="space-y-2.5">
@@ -2632,7 +2632,7 @@
       document.getElementById('detail-coords').textContent = `${p.lat.toFixed(4)}, ${p.lng.toFixed(4)}`;
 
       // Render Services & Prices (first 3, expandable) + reviews
-      detailSvcAll = false; rvAll = false; rvPick = 0; document.getElementById('rv-text').value = '';
+      detailSvcAll = false; rvAll = false; rvStar = 0; rvPick = 0; document.getElementById('rv-text').value = '';
       document.getElementById('detail-review-form').dataset.preview = override ? '1' : '';
       renderDetailServices(); renderReviews(); detailTab('services');
       renderStoreExtra(p);
@@ -2712,26 +2712,53 @@
       { n: 'Nadège H.', r: 4, t: 'Service rapide et sérieux, je reviendrai.', d: '1 month ago' },
       { n: 'Yannick B.', r: 5, t: 'Excellent. Easy to reach on WhatsApp too.', d: '2 months ago' }
     ];
+    REVIEW_POOL.forEach((r, i) => r.verified = i % 3 !== 2); // demo data: two in three verified
+    // Demo data: as many sample reviews as the provider's count, with every star level represented.
+    let rvStar = 0;
+    const REVIEW_LOW = {
+      1: ['Ne s’est pas présenté au rendez-vous.', 'Travail bâclé, j’ai dû faire appel à quelqu’un d’autre.'],
+      2: ['Beaucoup de retard et un prix plus élevé que prévu.', 'Le problème est revenu après deux jours.'],
+      3: ['Correct, mais la communication peut s’améliorer.', 'Résultat moyen, service acceptable.']
+    };
+    function sampleReviews(p) {
+      const n = p.reviews || 0, k = n >= 8 ? Math.max(1, Math.round(n * 0.02)) : 0, m = n - 3 * k;
+      const five = Math.min(m - k, Math.max(0, Math.round(p.rating * n) - 6 * k - 4 * m));
+      const stars = [...Array(five).fill(5), ...Array(m - five).fill(4), ...Array(k).fill(3), ...Array(k).fill(2), ...Array(k).fill(1)];
+      return stars.map((r, i) => {
+        const texts = REVIEW_LOW[r] || REVIEW_POOL.filter(x => x.r === r).map(x => x.t), x = REVIEW_POOL[i % REVIEW_POOL.length];
+        return { i, id: 's' + i, n: x.n, r, t: texts[i % texts.length], d: x.d, verified: i % 3 !== 2 };
+      }).sort((a, b) => (a.i * 37 % 101) - (b.i * 37 % 101)); // mix the order
+    }
     function providerReviews() {
-      const p = appState.selectedProvider, off = [...p.id].reduce((a, c) => a + c.charCodeAt(0), 0) % REVIEW_POOL.length;
-      const mine = (appState.userReviews[p.id] || []);
-      return [...mine, ...REVIEW_POOL.slice(off), ...REVIEW_POOL.slice(0, off)];
+      const p = appState.selectedProvider;
+      return [...(appState.userReviews[p.id] || []), ...sampleReviews(p)];
+    }
+    function rvFilter(n) { rvStar = rvStar === n ? 0 : n; rvAll = false; renderReviews(); }
+    function paintStars(all) {
+      let el = document.getElementById('rv-filter');
+      if (!el) { document.getElementById('rv-list').insertAdjacentHTML('beforebegin', '<div id="rv-filter" class="space-y-1 my-2"></div>'); el = document.getElementById('rv-filter'); }
+      el.innerHTML = `<button onclick="rvFilter(0)" aria-pressed="${!rvStar}" class="px-3 py-1 rounded-full border text-xs font-bold ${rvStar ? '' : 'bg-brand-green text-white'}">${T2('Tous', 'All')} (${all.length})</button>` + [5, 4, 3, 2, 1].map(n => {
+        const c = all.filter(v => v.r === n).length;
+        return `<button onclick="rvFilter(${n})" aria-pressed="${rvStar === n}" class="w-full flex items-center gap-2 px-2 py-1 rounded-lg text-xs ${rvStar === n ? 'bg-amber-100 font-bold' : ''}"><span class="w-8 text-left">${n} ★</span><span class="flex-1 h-2 rounded-full bg-slate-200 overflow-hidden"><span class="block h-full bg-amber-400" style="width:${all.length ? c / all.length * 100 : 0}%"></span></span><span class="w-8 text-right">${c}</span></button>`;
+      }).join('');
     }
     function renderReviews() {
-      const p = appState.selectedProvider, all = providerReviews(), list = rvAll ? all : all.slice(0, 3), mineN = (appState.userReviews[p.id] || []).length;
+      const p = appState.selectedProvider, all = providerReviews(), shown = rvStar ? all.filter(v => v.r === rvStar) : all, list = rvAll ? shown : shown.slice(0, 3), mineN = (appState.userReviews[p.id] || []).length;
       document.getElementById('rv-avg').textContent = p.rating;
       document.getElementById('rv-stars').textContent = '★'.repeat(Math.round(p.rating)) + '☆'.repeat(5 - Math.round(p.rating));
       document.getElementById('rv-count').textContent = `Based on ${p.reviews + mineN} reviews`;
       document.getElementById('rv-pick').innerHTML = [1, 2, 3, 4, 5].map(i => `<button aria-label="${i} stars" onclick="rvSetPick(${i})">${i <= rvPick ? '★' : '☆'}</button>`).join('');
       document.getElementById('rv-list').innerHTML = list.map(v => `
-        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
-          <div class="flex items-center justify-between"><span class="text-xs font-bold text-slate-800">${esc(v.n)}</span><span class="text-[10px] text-slate-400">${v.d}</span></div>
+        <div data-k="${esc(v.id || v.n + v.t)}" class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+          <div class="flex items-center justify-between"><span class="text-xs font-bold text-slate-800">${esc(v.n)}${v.verified || (v.cid && hcVerified(v.cid)) ? ` <span class="text-[10px] text-brand-green">✓ ${T2('Vérifié', 'Verified')}</span>` : ''}</span><span class="text-[10px] text-slate-400">${v.d}</span></div>
           <p class="text-amber-500 text-xs leading-none mt-1">${'★'.repeat(v.r)}${'☆'.repeat(5 - v.r)}</p>
           <p class="text-xs text-slate-600 mt-1.5">${esc(v.t)}</p>
         </div>`).join('');
       const b = document.getElementById('rv-toggle');
-      b.classList.toggle('hidden', all.length <= 3);
-      b.textContent = rvAll ? 'Show less' : `Show all (${all.length})`;
+      b.classList.toggle('hidden', shown.length <= 3);
+      b.textContent = rvAll ? 'Show less' : `Show all (${shown.length})`;
+      paintStars(all);
+      if (!shown.length) document.getElementById('rv-list').innerHTML = `<p class="text-xs text-slate-500">${T2('Aucun avis avec cette note.', 'No reviews with this rating.')}</p>`;
       hcGate();
     }
     function toggleReviews() { rvAll = !rvAll; renderReviews(); }
@@ -2744,8 +2771,11 @@
       const id = appState.selectedProvider.id, job = hcJob(id);
       if (!job) return showToast('🔒 Reviews unlock only after you contact this provider and the job is completed');
       if (appState.contacts.some(x => x.pid === id && x.state === 'reviewed')) return showToast('✓ You already reviewed this provider');
+      const today = new Date().toDateString();
+      if (appState.lastReviewDay === today) return showToast(T2('⏳ Un seul avis par jour. Réessayez demain.', '⏳ One review per day. Try again tomorrow.'));
+      appState.lastReviewDay = today;
       job.state = 'reviewed';
-      (appState.userReviews[id] = appState.userReviews[id] || []).unshift({ n: 'You', r: rvPick, t, d: 'Just now' });
+      (appState.userReviews[id] = appState.userReviews[id] || []).unshift({ n: 'You', r: rvPick, t, d: 'Just now', cid: job.id });
       rvPick = 0; document.getElementById('rv-text').value = ''; renderReviews(); showToast('⭐ Review posted');
     }
 
@@ -4824,6 +4854,8 @@
   appState.contacts = [];
   const hcJob = pid => appState.contacts.find(c => c.pid === pid && c.state === 'confirmed');
   let hcRole = 'client';
+  const T2 = (f, e) => appState.lang === 'fr' ? f : e;
+  const hcVerified = id => appState.contacts.some(c => c.id === id && c.verified);
 
   document.addEventListener('click', e => {
     const a = e.target.closest('a[data-pid], #detail-call-btn, #detail-msg-btn');
@@ -4837,19 +4869,19 @@
     let c = appState.contacts.find(x => x.pid === p.id && (x.state === 'open' || x.state === 'marked'));
     if (!c && appState.contacts.some(x => x.pid === p.id && (x.state === 'confirmed' || x.state === 'reviewed'))) return; // one entry / one review per provider
     if (!c) appState.contacts.unshift(c = { id: 'hc-' + Date.now(), pid: p.id, provider: p.name, state: 'open' });
-    Object.assign(c, { kind, at: Date.now(), client: appState.guest ? 'Guest' : (document.getElementById('ca-name').value.trim() || appState.client.phone) });
+    Object.assign(c, { kind, seen: false, at: Date.now(), client: appState.guest ? 'Guest' : (document.getElementById('ca-name').value.trim() || appState.client.phone), phone: appState.guest ? '' : appState.client.phone });
     if (!detail || appState.selectedProvider === p) hcRefresh();
   }, true);
 
   function hcRefresh() {
-    const due = !appState.guest && appState.contacts.some(c => c.state === 'marked');
+    const due = !appState.guest && appState.contacts.some(c => c.state === 'marked' || (c.state === 'open' && !c.seen));
     document.querySelectorAll('.hc-dot').forEach(d => d.classList.toggle('hidden', !due));
     hcProvRefresh();
     if (appState.selectedProvider) hcGate();
   }
   // Provider side: contacts still "open" are waiting for the provider to mark them complete
   function hcProvRefresh() {
-    const n = appState.contacts.filter(c => c.state === 'open' && c.pid === providers[0].id).length;
+    const n = appState.contacts.filter(c => (c.state === 'confirmed' || c.state === 'reviewed') && !c.verified && !c.disputed && c.pid === providers[0].id).length;
     document.querySelectorAll('.hc-pdot').forEach(d => d.classList.toggle('hidden', !n));
     const card = document.getElementById('hc-prov-card');
     if (card) {
@@ -4857,7 +4889,7 @@
       card.classList.toggle('border-slate-200', !n);
       document.getElementById('hc-prov-dot').classList.toggle('hidden', !n);
       document.getElementById('hc-prov-title').textContent = n ? n + (n === 1 ? ' contact to close out' : ' contacts to close out') : 'Contact history';
-      document.getElementById('hc-prov-sub').textContent = n ? 'Mark them complete so your clients can leave a verified review.' : 'Clients who contact you appear here. Mark jobs complete so they can review.';
+      document.getElementById('hc-prov-sub').textContent = n ? 'Tell us if you attended to them.' : 'Clients who say you attended to them appear here.';
     }
     if (typeof applyLangDOM === 'function') applyLangDOM();
   }
@@ -4867,9 +4899,8 @@
     const open = !preview && !appState.guest && !!hcJob(pid);
     form.classList.toggle('hidden', !open);
     note.classList.toggle('hidden', open || preview);
-    const marked = appState.contacts.some(c => c.pid === pid && c.state === 'marked');
     const reviewed = appState.contacts.some(c => c.pid === pid && c.state === 'reviewed');
-    note.textContent = reviewed ? '✓ You already reviewed this provider.' : marked && !appState.guest ? '🔒 Confirm the job in your contact history to leave a review.' : '🔒 Reviews only unlock after you contact this provider and the job is successfully completed: the provider marks it done, then you confirm it in your contact history.';
+    note.textContent = reviewed ? T2('✓ Vous avez déjà noté ce prestataire.', '✓ You already reviewed this provider.') : appState.contacts.some(c => c.pid === pid && (c.state === 'open' || c.state === 'marked')) ? T2('🔒 Confirmez dans votre historique pour donner votre avis.', '🔒 Confirm in your contact history to leave a review.') : T2('🔒 Vous pourrez laisser un avis après avoir contacté ce prestataire.', '🔒 You can review once you’ve contacted this provider.');
     // shortcut always shown to signed-in clients while the review form is locked
     if (!appState.guest && !open && !reviewed)
       note.insertAdjacentHTML('beforeend', `<button onclick="openHistory('client')" class="mt-2 w-full py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold">View contact history</button>`);
@@ -4886,10 +4917,20 @@
 
   function openHistory(role) {
     hcRole = role; hcRender();
+    if (role === 'client') { appState.contacts.forEach(c => c.seen = true); hcRefresh(); }
     document.getElementById('page-history').classList.remove('hidden'); lucide.createIcons();
   }
+  // Provider side: only asks about attendance, never shows the client's answer or review
+  function hcAsk(c) {
+    if (c.verified || c.disputed) return `<p class="text-[11px] font-bold text-slate-500">${c.verified ? T2('✓ Vous avez répondu : oui', '✓ You answered: yes') : T2('Vous avez répondu : non', 'You answered: no')}</p>`;
+    return `<p class="text-xs font-bold">${T2('Avez-vous pris en charge ce client ?', 'Have you attended to this client?')}</p><div class="grid grid-cols-2 gap-2"><button onclick="hcAttend('${c.id}',true)" class="w-full py-2 rounded-xl bg-brand-green text-white text-xs font-bold">${T2('Oui', 'Yes')}</button><button onclick="hcAttend('${c.id}',false)" class="w-full py-2 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-bold">${T2('Non', 'No')}</button></div>`;
+  }
+  function hcAttend(id, yes) {
+    const c = appState.contacts.find(x => x.id === id); if (!c) return;
+    c.verified = yes; c.disputed = !yes; hcRender(); hcRefresh(); if (appState.selectedProvider) renderReviews();
+  }
   function hcRender() {
-    const pro = hcRole === 'provider', list = appState.contacts.filter(c => pro ? c.pid === providers[0].id : (c.state !== 'declined' || c.by === 'client'));
+    const pro = hcRole === 'provider', list = appState.contacts.filter(c => pro ? c.pid === providers[0].id && (c.state === 'confirmed' || c.state === 'reviewed') : (c.state !== 'declined' || c.by === 'client'));
     const btn = (c, to, label) => `<button onclick="hcSet('${c.id}','${to}')" class="w-full py-2 rounded-xl bg-brand-green hover:bg-brand-darkGreen text-white text-xs font-bold">${label}</button>`;
     const tag = t => `<p class="text-[11px] font-bold text-slate-500">${t}</p>`;
     const no = (c, who) => `<button onclick="hcSet('${c.id}','declined','${who}')" class="w-full py-2 rounded-xl bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 text-xs font-bold">No job done</button>`;
@@ -4897,23 +4938,27 @@
     document.getElementById('hc-list').innerHTML = list.map(c => `
       <div class="p-3.5 rounded-2xl bg-white border border-slate-200 space-y-2">
         <div class="flex items-center justify-between gap-2">
-          <p class="text-xs font-extrabold text-slate-900">${esc(pro ? c.client : c.provider)}</p>
+          <p class="text-xs font-extrabold text-slate-900">${esc(pro ? c.client : c.provider)}${pro && c.phone ? `<span class="block text-[11px] font-bold text-slate-500">${esc(c.phone)}</span>` : ''}</p>
           ${!pro && c.state === 'marked' ? '<span class="w-2.5 h-2.5 rounded-full bg-brand-red shrink-0"></span>' : ''}
         </div>
         <p class="text-[11px] text-slate-500"><span>${c.kind === 'Call' ? 'Call' : c.kind}</span> <span>${new Date(c.at).toLocaleString(appState.lang === 'fr' ? 'fr-FR' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' })}</span></p>
-        ${c.state === 'open' ? (pro ? `<div class="grid grid-cols-2 gap-2">${btn(c, 'marked', 'Job completed')}${no(c, 'provider')}</div>` : tag('Waiting for the provider to confirm the job'))
-        : c.state === 'declined' ? (c.by === 'client' ? (pro ? tag('Client says no job was done') : tag('You said no job was done') + undo(c, 'marked')) : tag('Dismissed: no job done') + undo(c))
+        ${pro ? hcAsk(c) : c.state === 'open' || c.state === 'marked' ? (pro ? (c.disputed ? tag(T2('Vous avez indiqué : aucun travail réalisé', 'You said no job was done')) : c.state === 'open' ? `<div class="grid grid-cols-2 gap-2">${btn(c, 'marked', 'Job completed')}${no(c, 'provider')}</div>` : tag(T2('✓ Marqué terminé', '✓ Marked completed'))) : (c.state === 'marked' ? tag('The provider marked this job complete.') : '') + `<p class="text-xs font-bold">${T2('Un service a-t-il été effectué ?', 'Was a service provided?')}</p><div class="grid grid-cols-2 gap-2"><button onclick="hcDone('${c.id}')" class="w-full py-2 rounded-xl bg-brand-green text-white text-xs font-bold">${T2('Oui, donner mon avis', 'Yes, leave a review')}</button><button onclick="hcSet('${c.id}','declined','client')" class="w-full py-2 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-bold">${T2('Non', 'No')}</button></div>`)
+        : c.state === 'declined' ? (c.by === 'client' ? (pro ? tag(T2('Client : aucun service effectué', 'Client: no service provided')) : tag(T2('Aucun service effectué', 'No service provided')) + undo(c)) : tag('Dismissed: no job done') + undo(c))
         : c.state === 'marked' ? (pro ? tag('Waiting for the client to confirm') : tag('The provider marked this job complete.') + `<div class="grid grid-cols-2 gap-2">${btn(c, 'confirmed', 'Confirm service received')}${no(c, 'client')}</div>`)
-        : c.state === 'confirmed' ? (pro ? tag('✓ Confirmed by client') : `<button onclick="hcReview('${c.pid}')" class="w-full py-2 rounded-xl bg-brand-green text-white text-xs font-bold">Write a review</button>`)
-        : tag('✓ Reviewed')}
-      </div>`).join('') || `<p class="text-xs text-slate-500">${pro ? 'No client has contacted you yet.' : 'You haven’t contacted any provider yet.'}</p>`;
+        : c.state === 'confirmed' ? (pro ? (c.verified || c.disputed ? tag('✓ Confirmed by client') : `<div class="p-3 rounded-xl bg-amber-50 border border-amber-300 space-y-2"><p class="text-xs font-bold text-slate-900">🔔 ${T2('Avez-vous pris en charge ce client ?', 'Have you attended to this client?')}</p><button onclick="hcVerify('${c.id}')" class="w-full py-2 rounded-xl bg-brand-green text-white text-xs font-bold">${T2('Confirmer', 'Confirm')}</button></div>`) : `<button onclick="hcReview('${c.pid}')" class="w-full py-2 rounded-xl bg-brand-green text-white text-xs font-bold">Write a review</button>`)
+        : tag('✓ Reviewed') + (pro && !c.verified && !c.disputed ? `<div class="p-3 rounded-xl bg-amber-50 border border-amber-300 space-y-2"><p class="text-xs font-bold text-slate-900">🔔 ${T2('Avez-vous pris en charge ce client ?', 'Have you attended to this client?')}</p><button onclick="hcVerify('${c.id}')" class="w-full py-2 rounded-xl bg-brand-green text-white text-xs font-bold">${T2('Confirmer', 'Confirm')}</button></div>` : '')}
+      </div>`).join('') || `<p class="text-xs text-slate-500">${pro ? 'No client to confirm yet.' : 'You haven’t contacted any provider yet.'}</p>`;
   }
   function hcSet(id, state, by) {
     const c = appState.contacts.find(x => x.id === id);
     if (!c) return;
+    if (state === 'declined' && by === 'provider') { c.disputed = true; c.verified = false; hcRender(); hcRefresh(); return; }
+    if (state === 'marked') { c.verified = true; c.disputed = false; }
     c.state = state; if (state === 'declined') c.by = by; else delete c.by;
     hcRender(); hcRefresh();
   }
+  function hcDone(id) { const c = appState.contacts.find(x => x.id === id); if (!c) return; c.state = 'confirmed'; hcRefresh(); hcReview(c.pid); }
+  function hcVerify(id) { const c = appState.contacts.find(x => x.id === id); if (!c) return; c.verified = true; hcRender(); hcRefresh(); if (appState.selectedProvider) renderReviews(); }
   function hcReview(pid) {
     document.getElementById('page-history').classList.add('hidden'); closeModal('modal-account');
     openProviderProfile(pid); detailTab('reviews');
@@ -4922,15 +4967,16 @@
   hcProvRefresh();
   FR_PAT.unshift([/^1 contact to close out$/, '1 contact à clôturer'], [/^(\d+) contacts to close out$/, '$1 contacts à clôturer']);
   Object.assign(FR, {
-    'Mark them complete so your clients can leave a verified review.': 'Marquez-les comme terminés pour que vos clients puissent laisser un avis vérifié.',
-    'Clients who contact you appear here. Mark jobs complete so they can review.': 'Les clients qui vous contactent apparaissent ici. Marquez les travaux comme terminés pour qu’ils puissent laisser un avis.',
+    'Tell us if you attended to them.': 'Dites-nous si vous les avez pris en charge.', 'Clients who say you attended to them appear here.': 'Les clients qui disent avoir été pris en charge apparaissent ici.',
+    'Mark them complete to add a Verified badge.': 'Marquez-les comme terminés pour ajouter le badge « Vérifié ».',
+    'Clients who contact you appear here. Mark jobs complete to verify their reviews.': 'Les clients qui vous contactent apparaissent ici. Marquez les travaux terminés pour vérifier leurs avis.',
     'No job done': 'Aucun travail effectué', 'Dismissed: no job done': 'Ignoré : aucun travail effectué', 'Undo': 'Annuler',
     '✓ You already reviewed this provider.': '✓ Vous avez déjà laissé un avis pour ce prestataire.', '✓ You already reviewed this provider': '✓ Vous avez déjà laissé un avis pour ce prestataire',
     'Client says no job was done': 'Le client indique qu’aucun travail n’a été fait', 'You said no job was done': 'Vous avez indiqué qu’aucun travail n’a été fait',
     'Open contact history': 'Ouvrir l’historique de contacts',
     'Contact history': 'Historique de contacts', 'View contact history': 'Voir l’historique de contacts', 'Job completed': 'Travail terminé', 'Confirm service received': 'Confirmer le service reçu',
     'Waiting for the provider to confirm the job': 'En attente de la confirmation du prestataire', 'Waiting for the client to confirm': 'En attente de la confirmation du client', 'The provider marked this job complete.': 'Le prestataire a marqué ce travail comme terminé.',
-    '✓ Confirmed by client': '✓ Confirmé par le client', '✓ Reviewed': '✓ Avis publié', 'Write a review': 'Écrire un avis', 'No client has contacted you yet.': 'Aucun client ne vous a contacté pour le moment.', 'You haven’t contacted any provider yet.': 'Vous n’avez contacté aucun prestataire pour le moment.',
+    '✓ Confirmed by client': '✓ Confirmé par le client', '✓ Reviewed': '✓ Avis publié', 'Write a review': 'Écrire un avis', 'No client to confirm yet.': 'Aucun client à confirmer pour le moment.', 'You haven’t contacted any provider yet.': 'Vous n’avez contacté aucun prestataire pour le moment.',
     'Guest': 'Invité', '🔒 Reviews unlock only after you contact this provider and the job is completed': '🔒 Les avis se débloquent uniquement après avoir contacté ce prestataire et la réalisation du travail',
     '🔒 Confirm the job in your contact history to leave a review.': '🔒 Confirmez le travail dans votre historique de contacts pour laisser un avis.',
     '🔒 Reviews only unlock after you contact this provider and the job is successfully completed: the provider marks it done, then you confirm it in your contact history.': '🔒 Les avis ne se débloquent qu’après avoir contacté ce prestataire et que le travail a été confirmé avec succès dans votre historique de contacts.'
@@ -4969,7 +5015,7 @@ const sel={reg:new Set(),biz:new Set()},md={reg:new Set(['onsite']),biz:new Set(
 const tier=k=>k==='biz'?currentPlan():'free';
 const ddOpen={},ddQ={};
 const norm=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-function pick(k){const el=$id('pick-'+k);if(el.dataset.lang!==appState.lang){el.dataset.lang=appState.lang;el.innerHTML=`<p class="text-xs font-semibold text-slate-700 mb-1">${L('Vos services','Your services')}</p>${tier(k)==='free'?`<p class="text-[11px] text-slate-500 mb-1">${L('Gratuit : 1 groupe, tous ses services. Plus et Pro : plusieurs groupes.','Free: 1 group, all its services. Plus and Pro: several groups.')}</p>`:''}<input id="dd-in-${k}" type="text" role="combobox" autocomplete="off" class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl bg-white" placeholder="${L('🔍 Rechercher ou choisir un service','🔍 Search or select a service')}" value="${esc(ddQ[k]||'')}" onfocus="vzDD('${k}',true)" onclick="vzDD('${k}',true)" oninput="ddQ['${k}']=this.value;vzDD('${k}',true)" onkeydown="if(event.key==='Enter')event.preventDefault();if(event.key==='Escape')vzDD('${k}',false)"><div id="dd-${k}" class="mt-1 border border-slate-200 rounded-xl bg-white shadow-lg"><div id="dd-list-${k}" class="max-h-64 overflow-y-auto divide-y"></div><button type="button" onclick="vzDD('${k}',false)" class="w-full py-2 border-t text-xs font-bold text-brand-green">${L('Terminé','Done')}</button></div><div id="dd-chips-${k}" class="flex flex-wrap gap-1 mt-2"></div>`}
+function pick(k){const el=$id('pick-'+k);if(el.dataset.lang!==appState.lang){el.dataset.lang=appState.lang;el.innerHTML=`<p class="text-xs font-semibold text-slate-700 mb-1">${L('Vos services','Your services')}</p>${tier(k)==='free'?`<p class="text-[11px] text-slate-500 mb-1">${(k==='reg'?L('Ajoutez d’autres groupes après l’inscription.','Add more groups after sign-up.'):L('Gratuit : 1 groupe. Passez à Plus pour en ajouter.','Free: 1 group. Upgrade to Plus to add more.'))}</p>`:''}<input id="dd-in-${k}" type="text" role="combobox" autocomplete="off" class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl bg-white" placeholder="${L('🔍 Rechercher ou choisir un service','🔍 Search or select a service')}" value="${esc(ddQ[k]||'')}" onfocus="vzDD('${k}',true)" onclick="vzDD('${k}',true)" oninput="ddQ['${k}']=this.value;vzDD('${k}',true)" onkeydown="if(event.key==='Enter')event.preventDefault();if(event.key==='Escape')vzDD('${k}',false)"><div id="dd-${k}" class="mt-1 border border-slate-200 rounded-xl bg-white shadow-lg"><div id="dd-list-${k}" class="max-h-64 overflow-y-auto divide-y"></div><button type="button" onclick="vzDD('${k}',false)" class="w-full py-2 border-t text-xs font-bold text-brand-green">${L('Terminé','Done')}</button></div><div id="dd-chips-${k}" class="flex flex-wrap gap-1 mt-2"></div>`}
 $id('dd-'+k).classList.toggle('hidden',!ddOpen[k]);$id('dd-in-'+k).setAttribute('aria-expanded',!!ddOpen[k]);
 const q=norm((ddQ[k]||'').trim()),box=(on,id,t,b)=>`<label class="flex gap-2 text-xs py-1.5 ${b}"><input type="checkbox" ${on?'checked':''} onchange="vzTick('${k}','${id}',this.checked)">${t}</label>`;
 $id('dd-list-'+k).innerHTML=G.map(g=>{const whole=norm(g.fr+' '+g.en).includes(q),subs=g.subs.filter(s=>whole||norm(s.fr+' '+s.en).includes(q));if(!subs.length)return'';const n=g.subs.filter(s=>sel[k].has(s.id)).length,o=!!q||openG[k]===g.id;return `<div><button type="button" aria-expanded="${o}" onclick="vzOpen('${k}','${g.id}')" class="w-full text-left px-3 py-2.5 text-xs font-bold flex justify-between gap-2"><span>${g.ic} ${nm(g)}</span><span class="text-brand-green">${n||''} ${o?'▴':'▾'}</span></button>${o?`<div class="pl-6 pr-3 pb-2">${box(n===g.subs.length,g.id,L('Tout sélectionner dans ce groupe','Select all in this group'),'font-bold')}${subs.map(s=>box(sel[k].has(s.id),s.id,nm(s),'')).join('')}</div>`:''}</div>`}).join('')||`<p class="p-3 text-xs text-slate-500">${L('Aucun service trouvé','No service found')}</p>`;
@@ -4977,7 +5023,7 @@ $id('dd-chips-'+k).innerHTML=[...sel[k]].map(id=>`<button type="button" onclick=
 function vzDD(k,on){ddOpen[k]=on;pick(k)}
 document.addEventListener('click',e=>{if(!e.target.isConnected)return;['reg','biz'].forEach(k=>{if(ddOpen[k]&&!e.target.closest('#pick-'+k))vzDD(k,false)})});
 function vzOpen(k,g){openG[k]=openG[k]===g?null:g;pick(k)}
-function vzTick(k,id,on){const g=gid2(id);if(on&&tier(k)==='free'&&[...sel[k]].some(s=>gid2(s)!==g)){showToast(L('🔒 Plusieurs groupes : Plus ou Pro','🔒 Several groups need Plus or Pro'));return pick(k)}
+function vzTick(k,id,on){const g=gid2(id);if(on&&tier(k)==='free'&&[...sel[k]].some(s=>gid2(s)!==g)){showToast(k==='reg'?L('🔒 Ajoutez d’autres groupes après l’inscription.','🔒 Add more groups after sign-up.'):L('🔒 Gratuit : 1 groupe. Passez à Plus pour en ajouter.','🔒 Free: 1 group. Upgrade to Plus to add more.'));return pick(k)}
 (id.includes('-')?[id]:G.find(x=>x.id===id).subs.map(s=>s.id)).forEach(s=>on?sel[k].add(s):sel[k].delete(s));pick(k);if(k==='biz')markDirty()}
 function modes(k){$id('modes-'+k).innerHTML=`<p class="text-xs font-bold mb-1">${L('Modes d’intervention','How you deliver')}</p>${MODES.map(m=>`<label class="flex gap-2 text-xs py-1.5"><input type="checkbox" ${md[k].has(m[0])?'checked':''} onchange="vzMode('${k}','${m[0]}',this.checked)">${m[1]} ${mName(m)}</label>`).join('')}${k==='biz'&&md.biz.has('online')?`<input class="inp" value="${esc(tool)}" placeholder="${L('Outil en ligne (WhatsApp vidéo, Zoom…)','Online tool (WhatsApp video, Zoom…)')}" oninput="tool=this.value;markDirty()">`:''}`;if(k==='biz')$id('dash-radius-box').classList.toggle('hidden',!md.biz.has('home'))}
 function vzMode(k,m,on){on?md[k].add(m):md[k].delete(m);modes(k);if(k==='biz')markDirty()}
@@ -4987,14 +5033,17 @@ function paintModes(){let el=$id('vz-modes');if(!el){$id('providers-list-contain
 function vzDetail(p){$id('detail-modes').innerHTML=MODES.filter(m=>p.modes.includes(m[0])).map(m=>`<span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 text-[11px] font-semibold">${m[1]} ${mName(m)}</span>`).join('')}
 function vzRelang(){CATEGORIES.slice(1).forEach(c=>c.label=catName(c.id));pick('reg');modes('reg');if(biz.ready){pick('biz');modes('biz')}renderSortedCategoryPills();renderClientProviders();team()}
 // ---- Team (Pro). UI gating only: the server must enforce these rights ----
-appState.team=[];appState.asManager=false;appState.replies={};
-function team(){let el=$id('vz-team');if(!el){document.querySelector('#acct-phone').closest('.rounded-2xl').insertAdjacentHTML('afterend','<div id="vz-team" class="bg-white rounded-2xl border p-4 space-y-2 text-xs"></div>');el=$id('vz-team')}
-const m=appState.asManager,pro=currentPlan()==='pro';
+appState.team=[{name:'Afi Dossou (démo)',phone:'+229 01 00 00 00 00',active:true}];appState.asManager=false;appState.replies={};
+function team(){let el=$id('vz-team');if(!el){document.head.insertAdjacentHTML('beforeend','<style>#prov-panel-account.vz-sub>:not(#vz-team){display:none!important}</style>');document.querySelector('#acct-phone').closest('.rounded-2xl').insertAdjacentHTML('afterend','<div id="vz-team" class="bg-white rounded-2xl border p-4 space-y-3 text-xs"></div>');el=$id('vz-team')}
+const m=appState.asManager,pro=currentPlan()==='pro',open=!!appState.teamPage;
 ['#acct-phone','#acct-plan'].forEach(q=>document.querySelector(q).closest('.rounded-2xl').classList.toggle('hidden',m));
 ['#biz-phone','#biz-wa','#biz-wa-same'].forEach(q=>document.querySelector(q).disabled=m);
-el.innerHTML=`<h3 class="text-sm font-extrabold">👥 ${L('Équipe','Team')}</h3><button onclick="openBizPreview();detailTab('reviews')" class="underline font-bold">${L('Répondre aux avis clients','Reply to client reviews')}</button>`+(m?`<p>${L('Vue gestionnaire : facturation, sécurité et équipe réservées au propriétaire.','Manager view: billing, security and team are owner only.')}</p>`:!pro?`<p>${L('Ajoutez jusqu’à 3 gestionnaires avec Pro.','Add up to 3 managers with Pro.')}</p>`:appState.team.map((t,i)=>`<p class="flex justify-between">${esc(t)} (${L('invité','invited')})<button onclick="vzDrop(${i})" class="text-brand-red font-bold">${L('Retirer','Remove')}</button></p>`).join('')+(appState.team.length<3?`<div class="flex gap-2"><input id="vz-inv" class="inp" placeholder="${L('Téléphone ou e-mail','Phone or email')}"><button onclick="vzInvite()" class="px-3 rounded-xl bg-brand-green text-white font-bold">${L('Inviter','Invite')}</button></div>`:''))+(pro||m?`<button onclick="appState.asManager=!appState.asManager;team()" class="block underline text-slate-500">${m?L('Revenir au propriétaire','Back to owner'):L('Prototype : voir comme gestionnaire','Prototype: view as manager')}</button>`:'')}
-function vzInvite(){const v=$id('vz-inv').value.trim();if(!v||appState.asManager||currentPlan()!=='pro'||appState.team.length>=3)return;appState.team.push(v);team()}
-function vzDrop(i){if(appState.asManager)return;appState.team.splice(i,1);team()}
+$id('prov-panel-account').classList.toggle('vz-sub',open);
+if(!open){el.innerHTML=`<button onclick="vzPage(true)" class="w-full flex justify-between items-center text-sm font-extrabold"><span>👥 ${L('Mon équipe','My team')}${pro&&!m?` <span class="text-xs text-slate-500">${appState.team.length}/3</span>`:''}</span><span>›</span></button><p class="text-slate-500" style="margin-top:4px">${L('Trop occupé pour gérer votre compte ?','Too busy to manage your account?')}</p>`;return}
+el.innerHTML=`<button onclick="vzPage(false)" class="font-bold text-brand-green">‹ ${L('Retour','Back')}</button><h3 class="text-base font-extrabold">👥 ${L('Mon équipe','My team')}</h3><div class="text-slate-600 space-y-1"><p class="font-bold">${L('Toujours sur le terrain ou avec un client ?','Always out on jobs or busy with a client?')}</p><p class="font-bold">${L('Quelqu’un vous aide déjà à la boutique ?','Does someone already help you at the shop?')}</p><p>${L('Invitez jusqu’à 3 personnes de confiance pour suivre les contacts clients, marquer les travaux terminés, répondre aux avis et mettre à jour votre profil. Vous gardez le contrôle du paiement, de la sécurité et des accès.','Invite up to 3 trusted people to follow client contacts, mark jobs completed, reply to reviews and update your profile. You keep control of billing, security and access.')}</p></div>`+(m?`<p>${L('Vue gestionnaire : seul le propriétaire gère l’équipe.','Manager view: only the owner manages the team.')}</p>`:!pro?`<p>${L('Ajoutez jusqu’à 3 gestionnaires avec Pro.','Add up to 3 managers with Pro.')}</p><button onclick="openPlans()" class="px-4 py-2 rounded-xl bg-brand-green text-white text-xs font-bold">${L('Voir les forfaits','View upgrade plans')}</button>`:(appState.team.length<3?`<input id="vz-inv" type="tel" class="inp" placeholder="${L('Numéro de téléphone','Phone number')}"><button onclick="vzInvite()" class="w-full py-2.5 rounded-xl bg-brand-green text-white font-bold">${L('Inviter un gestionnaire','Invite a manager')}</button>`:`<p>${L('Limite de 3 gestionnaires atteinte.','Limit of 3 managers reached.')}</p>`)+`<h4 class="font-bold">${L('Accès à votre entreprise','Access to your business')} (${appState.team.length}/3)</h4>`+(appState.team.map((t,i)=>`<div class="flex justify-between items-center gap-2 border-t pt-2"><div class="min-w-0"><b>${esc(t.name||t.phone)}</b><p class="text-slate-500">${t.name?esc(t.phone)+' · ':''}${(t.active?L('Actif','Active'):L('Invitation en attente','Invitation pending'))}</p></div><button onclick="vzDrop(${i},this)" class="text-brand-red font-bold shrink-0">${L('Retirer l’accès','Revoke access')}</button></div>`).join('')||`<p class="text-slate-500">${L('Aucun gestionnaire pour le moment.','No managers yet.')}</p>`))+`<button onclick="openBizPreview();detailTab('reviews')" class="block underline font-bold">${L('Répondre aux avis clients','Reply to client reviews')}</button>`+(pro||m?`<button onclick="appState.asManager=!appState.asManager;team()" class="block underline text-slate-500">${m?L('Revenir au propriétaire','Back to owner'):L('Prototype : voir comme gestionnaire','Prototype: view as manager')}</button>`:'')}
+function vzPage(on){appState.teamPage=on;team();$id('vz-team').scrollIntoView&&$id('vz-team').scrollIntoView({block:'start'})}
+function vzInvite(){const phone=$id('vz-inv').value.trim();if(phone.replace(/\D/g,'').length<8)return showToast(L('⚠️ Entrez un numéro valide','⚠️ Enter a valid number'));if(appState.asManager||currentPlan()!=='pro'||appState.team.length>=3)return;appState.team.push({phone});team()}
+function vzDrop(i,b){if(appState.asManager)return;if(!b.dataset.sure){b.dataset.sure=1;b.textContent=L('Confirmer ?','Confirm?');return}appState.team.splice(i,1);team()}
 function vzReply(i){const v=$id('vz-r'+i).value.trim();if(v){appState.replies[$id('vz-r'+i).dataset.k]=v;renderReviews()}}
 document.addEventListener('DOMContentLoaded',()=>{
 const OLD={Barber:'g2-0',Plumber:'g0-0',Electrician:'g0-1','AC Repair':'g0-4',Mechanic:'g1-0',Tailor:'g2-1',Cleaner:'g0-5',Tutor:'g10-0'};
@@ -5003,8 +5052,8 @@ CATEGORIES.splice(1,CATEGORIES.length,...G.map(g=>({id:g.id,label:nm(g),icon:g.i
 appState.favCats=null;
 const owner=f=>(...a)=>appState.asManager?showToast(L('🔒 Réservé au propriétaire','🔒 Owner only')):f(...a);
 openPlans=owner(openPlans);openWallet=owner(openWallet);pwUpdate=owner(pwUpdate);toggleAcctEmail=owner(toggleAcctEmail);saveAcctEmail=owner(saveAcctEmail);
-const acct=renderAccount;renderAccount=()=>{acct();team()};
-const rv=renderReviews;renderReviews=()=>{rv();const p=appState.selectedProvider,mine=p.id===me().id&&$id('detail-review-form').dataset.preview;[...$id('rv-list').children].forEach((c,i)=>{const k=p.id+c.textContent,r=appState.replies[k];if(r)c.insertAdjacentHTML('beforeend',`<p class="mt-2 pl-2 border-l-2 text-xs">${L('Réponse','Reply')}: ${esc(r)}</p>`);else if(mine){c.insertAdjacentHTML('beforeend',`<div class="flex gap-2 mt-2"><input id="vz-r${i}" class="inp"><button onclick="vzReply(${i})" class="text-xs font-bold">${L('Répondre','Reply')}</button></div>`);$id('vz-r'+i).dataset.k=k}})};
+const acct=renderAccount;renderAccount=()=>{appState.teamPage=false;acct();team()};
+const rv=renderReviews;renderReviews=()=>{rv();const p=appState.selectedProvider,mine=p.id===me().id&&$id('detail-review-form').dataset.preview;[...$id('rv-list').children].forEach((c,i)=>{const k=p.id+c.dataset.k,r=appState.replies[k];if(r)c.insertAdjacentHTML('beforeend',`<p class="mt-2 pl-2 border-l-2 text-xs">${L('Réponse','Reply')}: ${esc(r)}</p>`);else if(mine){c.insertAdjacentHTML('beforeend',`<div class="flex gap-2 mt-2"><input id="vz-r${i}" class="inp"><button onclick="vzReply(${i})" class="text-xs font-bold">${L('Répondre','Reply')}</button></div>`);$id('vz-r'+i).dataset.k=k}})};
 vzRelang();
 });
 </script>
